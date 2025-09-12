@@ -1,0 +1,52 @@
+:root {
+    --keyboard-box-shadow-offset: 0px 2px 3px;
+
+    --keyboard-button-color1: #f8f8f8;
+    --keyboard-text-color1: #262626;
+    --keyboard-box-shadow1: rgba(0, 255, 244, 0.63) var(--keyboard-box-shadow-offset);
+
+    --keyboard-button-color2: #1e1e1e;
+    --keyboard-text-color2: #e3e3e3;
+    --keyboard-box-shadow2: red var(--keyboard-box-shadow-offset);
+}
+
+
+/*主题差异色*/
+:root {
+    --keyboard-bg-color: #bdbdbd;
+
+    --keyboard-button-color: var(--keyboard-button-color1);
+    --keyboard-text-color: var(--keyboard-text-color1);
+    --keyboard-box-shadow: var(--keyboard-box-shadow1);
+
+    --keyboard-active-button-color: var(--keyboard-button-color2);
+    --keyboard-active-text-color: var(--keyboard-text-color2);
+    --keyboard-active-box-shadow: var(--keyboard-box-shadow2);
+
+    --light-mode-switch-text-color: #bdbdbd;
+
+    --color-background: var(--vt-c-white-mute);
+
+    --color-text: var(--vt-c-text-light-1);
+
+    --section-gap: 160px;
+}
+
+html.dark {
+
+    --keyboard-bg-color: #464646;
+
+    --keyboard-button-color: var(--keyboard-button-color2);
+    --keyboard-text-color: var(--keyboard-text-color2);
+    --keyboard-box-shadow: var(--keyboard-box-shadow2);
+
+    --keyboard-active-button-color: var(--keyboard-button-color1);
+    --keyboard-active-text-color: var(--keyboard-text-color1);
+    --keyboard-active-box-shadow: var(--keyboard-box-shadow1);
+
+    --light-mode-switch-text-color: #464646;
+
+    --color-background: var(--vt-c-black-mute);
+
+    --color-text: var(--vt-c-text-dark-2);
+}

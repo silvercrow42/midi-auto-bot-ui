@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    // 1. 编译目标与模块系统
+    "target": "ES2020",
+    // 指定编译后的 JavaScript 版本为 ES2020
+    "module": "ESNext",
+    // 指定模块系统为 ESNext（支持动态导入等）
+    "moduleResolution": "node",
+    // 模块解析策略为 Node.js 风格（兼容 npm 包）
+
+    // 2. 严格类型检查
+    "strict": false,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
+    "outDir": "F:/workspace/python/project/MidiGame/dist"
+  },
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

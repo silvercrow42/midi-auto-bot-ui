@@ -1,0 +1,62 @@
+import {PyWebviewApis} from "@/apis";
+import {ElMessage} from "element-plus";
+
+interface PyWebview {
+    apis: PyWebviewApis
+}
+
+let pyWebview: PyWebview | null = null
+
+const getAndWaitForPyWebviewInit = (frequency: number = 100, timeout: number = 5000): Promise<{
+    apis: PyWebviewApis
+}> => {
+    return new Promise((resolve, reject) => {
+        let checkInterval: number | null = null
+        let timeoutId: number | null = null
+        checkInterval = window.setInterval(() => {
+            if (window.pywebview) {
+                clearInterval(checkInterval!)
+                if (timeoutId) clearTimeout(timeoutId)
+                resolve(window.pywebview)
+            }
+        }, frequency)
+
+        timeoutId = window.setTimeout(() => {
+            if (checkInterval) {
+                clearInterval(checkInterval)
+                ElMessage.error('未找到PyWebview，请确保应用运行在 PyWebView 环境中。')
+                reject(new Error('Failed to load events!'))
+            }
+        }, timeout)
+    })
+};
+
+const getPyWebview = async (): Promise<PyWebview> => {
+    if (!pyWebview) {
+        pyWebview = await getAndWaitForPyWebviewInit()
+    }
+    return pyWebview
+}
+
+let apis: PyWebviewApis | null = null;
+
+export const getApis = async (): Promise<PyWebviewApis> => {
+    if (!apis) {
+        apis = {} as PyWebviewApis;
+        const tempApis = (await getPyWebview()).api;
+        for (const key in tempApis) {
+            if (tempApis.hasOwnProperty(key)) {
+                apis[key] = async (...args) => {
+                    try {
+                        return await tempApis[key](...args);
+                    } catch (error) {
+                        ElMessage.error(`调用 ${key} 接口失败。`)
+                        console.error(`Failed to request ${key}:`, error);
+                    }
+                };
+            }
+        }
+    }
+    return apis
+}
+
