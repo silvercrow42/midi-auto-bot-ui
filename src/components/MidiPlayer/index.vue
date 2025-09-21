@@ -3,21 +3,36 @@
     <el-container>
       <el-header>
         <h1>MIDI 自动演奏器</h1>
+        <light-mode-switch style="display: flex;justify-content: right"/>
       </el-header>
       <el-main>
-        <el-container>
-          <el-main>
-            <light-mode-switch/>
-            <channel-selector ref="channelSelectorRef"/>
-            <progress-bar :current-time="currentTime" :total-time="totalDuration" :is-playing="isPlaying"
-                          @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
-            <keyboard-panel/>
-          </el-main>
-          <el-aside width="30%">
-            正在播放：{{ currentFile?.file_name }}
-            <midi-file-list @load-midi="selectMidi"/>
-          </el-aside>
-        </el-container>
+        <el-space>
+          <el-form-item label="被附加的窗口">
+            <el-input size="small" readonly class="operator-field" :model-value="runtimeStore?.currentWindow?.title"
+                      @click="windowsListRef.open()"/>
+          </el-form-item>
+          <el-form-item label="正在播放">
+            <el-input size="small" readonly class="operator-field" :model-value="runtimeStore?.currentFile?.file_name"
+                      @click="midiFileListRef.open()"/>
+          </el-form-item>
+          <el-form-item label="激活音轨">
+            <channel-selector class="operator-field" ref="channelSelectorRef"/>
+          </el-form-item>
+        </el-space>
+        <progress-bar :current-time="currentTime" :total-time="totalDuration" :is-playing="isPlaying"
+                      @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
+        <keyboard-panel/>
+        <midi-file-list ref="midiFileListRef"/>
+        <windows-list ref="windowsListRef"/>
+        <el-dropdown class="float-button">
+          <el-button>操作</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
+              <el-dropdown-item @click="windowsListRef.open()">窗口列表</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </el-main>
     </el-container>
 
@@ -25,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref} from "vue";
+import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {PyWebviewEventType} from "@/events";
 import ProgressBar from "@/components/MidiPlayer/ProgressBar.vue";
@@ -36,11 +51,20 @@ import {MidiFileInfo} from "@/types";
 import {ElMessage} from "element-plus";
 import KeyboardPanel from "@/components/MidiPlayer/KeyboardPanel/index.vue";
 import {emitter} from "@/utils/EventBus";
+import WindowsList from "@/components/MidiPlayer/WindowsList.vue";
+import {useRuntimeStore} from "@/store/runtime";
+
+const runtimeStore = useRuntimeStore();
+watch(() => runtimeStore.currentWindow, (window) => {
+  console.log(window)
+})
 
 const isPlaying = ref(false);
 const currentTime = ref(0);
 const totalDuration = ref(0);
 const channelSelectorRef = ref(null);
+const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
+const windowsListRef = ref<InstanceType<typeof WindowsList>>();
 computed(() => {
   if (totalDuration.value <= 0) {
     return 0;
@@ -53,22 +77,18 @@ onMounted(() => {
 onUnmounted(() => {
   emitter.off(PyWebviewEventType.PROGRESS, onProgress)
 })
-const currentFile = ref<MidiFileInfo>();
-const selectMidi = async (midiInfo: MidiFileInfo) => {
-  await loadMidi(midiInfo);
-  currentFile.value = midiInfo;
-}
-
-const loadMidi = async (midiInfo: MidiFileInfo) => {
+// 利用缓存特性防止重复切换
+watch(() => runtimeStore.currentFile, async (midiInfo) => {
   const response = await (await getApis()).load_midi_file(midiInfo.file_path);
   if (response.success) {
     totalDuration.value = response.duration;
     await channelSelectorRef.value?.getTrackSummaries();
+    ElMessage.success("已加载MIDI文件")
   }
-}
+})
 
 const startPlay = async () => {
-  if (!currentFile.value) {
+  if (!runtimeStore.currentFile.value) {
     ElMessage.error("请先选择一个MIDI文件再尝试播放");
     return;
   }
@@ -106,4 +126,13 @@ const onProgress = (progress) => {
 </script>
 
 <style lang="scss" scoped>
+.float-button {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+}
+
+.operator-field {
+  min-width: 100px;
+}
 </style>

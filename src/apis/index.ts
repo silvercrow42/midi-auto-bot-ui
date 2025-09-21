@@ -1,4 +1,4 @@
-import {MidiFileInfo} from "@/types";
+import {MidiFileInfo, WindowInfo} from "@/types";
 
 export interface PyWebviewApis {
     load_midi_file: (file_path?: string) => Promise<any>;
@@ -12,4 +12,9 @@ export interface PyWebviewApis {
     refresh_midi_list: () => Promise<MidiFileInfo[]>;
     keydown: (key: string) => Promise<any>;
     keyup: (key: string) => Promise<any>;
+    get_key_map: (key: string) => Promise<any>;
+    set_key_map: (key: string, notes: any[]) => Promise<any>;
+    get_all_windows: () => Promise<WindowInfo[]>;
+    set_target_window: (hwnd: number) => Promise<any>;
+    get_notes_by_keys: (keys: string[]) => Promise<any[]>;
 }
