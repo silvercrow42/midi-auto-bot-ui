@@ -1,5 +1,5 @@
 <template>
-  <el-input-number size="small" :model-value="level" @change="setLevel">
+  <el-input-number size="small" :model-value="modelValue" @change="(val)=>emits('update:modelValue', val)">
     <template #decrease-icon>
       <el-icon>
         <ArrowDown/>
@@ -14,16 +14,16 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from "vue";
 import {ArrowDown, ArrowUp} from "@element-plus/icons-vue";
-import {getApis} from "@/utils/PyWebview";
 
-const level = ref(0);
+const props = withDefaults(defineProps<{
+      modelValue: number
+    }>(), {
+      modelValue: 0
+    }
+);
 
-const setLevel = async (val: number) => {
-  await (await getApis()).set_transpose(val);
-  level.value = val;
-}
+const emits = defineEmits(['update:modelValue']);
 </script>
 
 <style scoped lang="scss">
