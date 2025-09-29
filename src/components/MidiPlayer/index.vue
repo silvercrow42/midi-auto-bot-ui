@@ -19,6 +19,11 @@
             <channel-selector class="operator-field" ref="channelSelectorRef"/>
           </el-form-item>
         </el-space>
+        <el-space>
+          <el-form-item label="升降调">
+            <ascend-descend-controller class="operator-field"/>
+          </el-form-item>
+        </el-space>
         <progress-bar :current-time="currentTime" :total-time="totalDuration" :is-playing="isPlaying"
                       @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
         <keyboard-panel/>
@@ -53,6 +58,7 @@ import KeyboardPanel from "@/components/MidiPlayer/KeyboardPanel/index.vue";
 import {emitter} from "@/utils/EventBus";
 import WindowsList from "@/components/MidiPlayer/WindowsList.vue";
 import {useRuntimeStore} from "@/store/runtime";
+import AscendDescendController from "@/components/MidiPlayer/AscendDescendController.vue";
 
 const runtimeStore = useRuntimeStore();
 watch(() => runtimeStore.currentWindow, (window) => {
@@ -80,44 +86,34 @@ onUnmounted(() => {
 // 利用缓存特性防止重复切换
 watch(() => runtimeStore.currentFile, async (midiInfo) => {
   const response = await (await getApis()).load_midi_file(midiInfo.file_path);
-  if (response.success) {
-    totalDuration.value = response.duration;
-    await channelSelectorRef.value?.getTrackSummaries();
-    ElMessage.success("已加载MIDI文件")
-  }
+  totalDuration.value = response.duration;
+  await channelSelectorRef.value?.getTrackSummaries();
+  ElMessage.success("已加载MIDI文件")
 })
 
 const startPlay = async () => {
-  if (!runtimeStore.currentFile.value) {
+  if (!runtimeStore.currentFile) {
     ElMessage.error("请先选择一个MIDI文件再尝试播放");
     return;
   }
-  const response = await (await getApis()).start_playback();
-  if (response.success) {
-    isPlaying.value = true;
-  }
+  await (await getApis()).start_playback()
+  isPlaying.value = true;
 }
 
 const stopPlay = async () => {
-  const response = await (await getApis()).stop_playback();
-  if (response.success) {
-    isPlaying.value = false;
-    currentTime.value = 0;
-  }
+  await (await getApis()).stop_playback()
+  isPlaying.value = false;
+  currentTime.value = 0;
 }
 
 const pausePlay = async () => {
-  const response = await (await getApis()).pause_playback();
-  if (response.success) {
-    isPlaying.value = false;
-  }
+  await (await getApis()).pause_playback()
+  isPlaying.value = false;
 }
 
 const seekPlay = async (position: number) => {
-  const response = await (await getApis()).seek_playback(position);
-  if (response.success) {
-    currentTime.value = position;
-  }
+  await (await getApis()).seek_playback(position)
+  currentTime.value = position;
 }
 
 const onProgress = (progress) => {

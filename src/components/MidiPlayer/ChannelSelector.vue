@@ -1,6 +1,6 @@
 <template>
-  <el-select size="small" v-model="selections" placeholder="Select" style="width: 240px"
-             collapse-tags collapse-tags-tooltip multiple @change="setChannels">
+  <el-select size="small" :model-value="selection" placeholder="Select" style="width: 240px"
+             collapse-tags collapse-tags-tooltip @change="setChannels">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
       <span style="font-weight: bold">{{ value }}</span>
@@ -18,7 +18,7 @@
 import {ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 
-const selections = ref([])
+const selection = ref()
 
 const options = ref([])
 const getTrackSummaries = async () => {
@@ -30,15 +30,13 @@ const getTrackSummaries = async () => {
   await getChannels()
 }
 
-const setChannels = async () => {
-  let channels = selections.value;
-  if (channels.length === 0)
-    return
-  await (await getApis()).set_channels(channels)
+const setChannels = async (value) => {
+  await (await getApis()).set_channel(value)
+  selection.value = value
 }
 
 const getChannels = async () => {
-  selections.value = await (await getApis()).get_channels()
+  selection.value = await (await getApis()).get_channel()
 }
 defineExpose({getTrackSummaries})
 </script>

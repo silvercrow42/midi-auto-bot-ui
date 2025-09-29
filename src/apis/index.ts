@@ -7,8 +7,8 @@ export interface PyWebviewApis {
     pause_playback: () => Promise<any>;
     seek_playback: (position: number) => Promise<any>;
     get_track_summaries: () => Promise<any[]>;
-    set_channels: (channels: number[]) => Promise<any>;
-    get_channels: () => Promise<number[]>;
+    set_channel: (channels: number) => Promise<any>;
+    get_channel: () => Promise<number>;
     refresh_midi_list: () => Promise<MidiFileInfo[]>;
     keydown: (key: string) => Promise<any>;
     keyup: (key: string) => Promise<any>;
@@ -17,4 +17,6 @@ export interface PyWebviewApis {
     get_all_windows: () => Promise<WindowInfo[]>;
     set_target_window: (hwnd: number) => Promise<any>;
     get_notes_by_keys: (keys: string[]) => Promise<any[]>;
+    set_transpose: (level: number) => Promise<any>;
+    set_expand: (octave: number, ratio: number) => Promise<any>;
 }

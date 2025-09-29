@@ -47,12 +47,17 @@ export const getApis = async (): Promise<PyWebviewApis> => {
         for (const key in tempApis) {
             if (tempApis.hasOwnProperty(key)) {
                 apis[key] = async (...args) => {
+                    let res
                     try {
-                        return await tempApis[key](...args);
+                        res = await tempApis[key](...args);
                     } catch (error) {
                         ElMessage.error(`调用 ${key} 接口失败。`)
-                        console.error(`Failed to request ${key}:`, error);
+                        throw error;
                     }
+                    if (res.success) {
+                        return res.data;
+                    }
+                    throw new Error(res.message);
                 };
             }
         }
