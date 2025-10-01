@@ -19,26 +19,19 @@
             <channel-selector class="operator-field" ref="channelSelectorRef"/>
           </el-form-item>
         </el-space>
-        <el-space>
-          <el-form-item label="升降调">
-            <ascend-descend-controller class="operator-field" v-model="level"/>
-          </el-form-item>
-          <el-form-item label="扩展">
-            <expand-controller class="operator-field" v-model:base-note="baseNote" v-model:ratio="ratio"/>
-          </el-form-item>
-          <el-button @click="onApplyStrategies">确认</el-button>
-        </el-space>
         <progress-bar :current-time="currentTime" :total-time="totalDuration" :is-playing="isPlaying"
                       @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
         <keyboard-panel/>
         <midi-file-list ref="midiFileListRef"/>
         <windows-list ref="windowsListRef"/>
+        <midi-key-mapper ref="midiKeyMapperRef"/>
         <el-dropdown class="float-button">
           <el-button>操作</el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
               <el-dropdown-item @click="windowsListRef.open()">窗口列表</el-dropdown-item>
+              <el-dropdown-item @click="midiKeyMapperRef.open()">按键配置</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -65,6 +58,7 @@ import {useRuntimeStore} from "@/store/runtime";
 import AscendDescendController from "@/components/MidiPlayer/AscendDescendController.vue";
 import MidiNoteSelector from "@/components/MidiPlayer/MidiNoteSelector.vue";
 import ExpandController from "@/components/MidiPlayer/ExpandController.vue";
+import MidiKeyMapper from "@/components/MidiPlayer/MidiKeyMapper.vue";
 
 const runtimeStore = useRuntimeStore();
 watch(() => runtimeStore.currentWindow, (window) => {
@@ -77,6 +71,7 @@ const totalDuration = ref(0);
 const channelSelectorRef = ref(null);
 const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 const windowsListRef = ref<InstanceType<typeof WindowsList>>();
+const midiKeyMapperRef = ref<InstanceType<typeof MidiKeyMapper>>();
 computed(() => {
   if (totalDuration.value <= 0) {
     return 0;
@@ -126,13 +121,6 @@ const onProgress = (progress) => {
   currentTime.value = progress;
 }
 
-const level = ref(0);
-const baseNote = ref();
-const ratio = ref();
-const onApplyStrategies = async () => {
-  await (await getApis()).apply_strategies(level.value, baseNote.value, ratio.value);
-  ElMessage.success("已应用调音策略")
-}
 </script>
 
 <style lang="scss" scoped>

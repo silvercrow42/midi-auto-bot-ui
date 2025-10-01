@@ -30,6 +30,13 @@
     --color-text: var(--vt-c-text-light-1);
 
     --section-gap: 160px;
+
+    --key-config-bg-color: var(--keyboard-bg-color);
+    --key-config-row-header-bg-color: #e3f2fd;
+    --key-config-col-header-bg-color: #fce4ec;
+    --key-config-disabled-bg-color: rgba(1, 1, 1, 0.16);
+    --key-config-hover-bg-color: rgba(1, 1, 1, 0.08);
+
 }
 
 html.dark {
@@ -49,4 +56,10 @@ html.dark {
     --color-background: var(--vt-c-black-mute);
 
     --color-text: var(--vt-c-text-dark-2);
+
+    --key-config-bg-color: var(--keyboard-bg-color);
+    --key-config-row-header-bg-color: #008ffc;
+    --key-config-col-header-bg-color: #ff0054;
+    --key-config-disabled-bg-color: rgba(255, 255, 255, 0.16);
+    --key-config-hover-bg-color: rgba(255, 255, 255, 0.08);
 }

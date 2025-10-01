@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="visible" width="30%">
+  <el-drawer v-model="visible" size="30%">
     <template #title>
       进程列表
       <el-button style="width: 30px" @click="getAllWindows" :icon="Refresh" text/>

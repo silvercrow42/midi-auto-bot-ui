@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="visible" width="30%">
+  <el-drawer v-model="visible" size="30%">
     <template #title>
       曲谱列表
       <el-button style="width: 30px" @click="refreshMidiList" :icon="Refresh" text/>
