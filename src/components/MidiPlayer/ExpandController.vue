@@ -1,7 +1,8 @@
 <template>
   <el-space>
-    <midi-note-selector size="small" :model-value="baseNote" @change="(val)=>emits('update:baseNote', val)"/>
-    <el-input-number size="small" :model-value="ratio" @change="(val)=>emits('update:ratio', val)">
+    <midi-note-selector class="base-note" size="small" :model-value="baseNote"
+                        @change="(val)=>emits('update:baseNote', val)"/>
+    <el-input-number class="ratio" size="small" :model-value="ratio" @change="(val)=>emits('update:ratio', val)">
       <template #decrease-icon>
         <el-icon>
           <ArrowDown/>
@@ -31,5 +32,11 @@ const emits = defineEmits(['update:baseNote', 'update:ratio']);
 </script>
 
 <style scoped lang="scss">
+.base-note {
+  width: 60%;
+}
 
+.ratio {
+  width: 40%;
+}
 </style>

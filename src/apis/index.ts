@@ -17,7 +17,11 @@ export interface PyWebviewApis {
     get_all_windows: () => Promise<WindowInfo[]>;
     set_target_window: (hwnd: number) => Promise<any>;
     get_notes_by_keys: (keys: string[]) => Promise<any[]>;
-    apply_strategies: (mapping_matrix: any[][], level: number, octave: number, ratio: number) => Promise<any>;
+    apply_strategy: (mapper_json) => Promise<any>;
+    save_strategy: (name, type, mapper_json) => Promise<any>;
+    get_strategy_list: (name?: string, type?: string) => Promise<any[]>
+    use_strategy: (id: number) => Promise<any>;
     get_mapping_matrix: () => Promise<any[][]>
     get_remapping_matrix: () => Promise<any[][]>
+    get_strategy: (id: number) => Promise<any>;
 }

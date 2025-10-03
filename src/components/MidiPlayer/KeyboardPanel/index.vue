@@ -116,21 +116,22 @@ const handleKeyUp = (key: string, type: KeyEventType, sendApi = true) => {
     if (sendApi) sendKeyUp(key)
   }
 }
-const setHighlight = (key, timeout: number = 500) => {
-  keyboard.value.addButtonTheme(key, "hg-button-highlight");
-  // timeout 后移除高亮
-  setTimeout(() => {
-    keyboard.value.removeButtonTheme(key, "hg-button-highlight");
-  }, timeout);
-}
 const onPhysicalKeyDown = (event: KeyboardEvent) => {
   // event 参数的类型为 KeyboardEvent
+  // 如果焦点在输入框上，则不处理该事件
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+    return;
+  }
   event.preventDefault()
   let key = event.key === ' ' ? 'space' : event.key
   handleKeyDown(key, KeyEventType.PHYSICAL)
 }
 const onPhysicalKeyUp = (event: KeyboardEvent) => {
   // event 参数的类型为 KeyboardEvent
+  // 如果焦点在输入框上，则不处理该事件
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+    return;
+  }
   event.preventDefault()
   let key = event.key === ' ' ? 'space' : event.key
   handleKeyUp(key, KeyEventType.PHYSICAL)

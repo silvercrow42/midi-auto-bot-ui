@@ -23,10 +23,11 @@ const selection = ref()
 const options = ref([])
 const getTrackSummaries = async () => {
   const res = await (await getApis()).get_track_summaries()
-  options.value = res.map(item => ({
-    value: item.channels[0],
-    label: `音轨 ${item.track_index}: ${item.name}`,
-  }))
+  options.value = res.filter(item => item.has_notes)
+      .map(item => ({
+        value: item.channels[0],
+        label: `音轨 ${item.track_index}: ${item.name}`,
+      }))
   await getChannels()
 }
 

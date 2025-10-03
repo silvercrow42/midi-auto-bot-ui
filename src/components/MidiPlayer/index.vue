@@ -24,14 +24,14 @@
         <keyboard-panel/>
         <midi-file-list ref="midiFileListRef"/>
         <windows-list ref="windowsListRef"/>
-        <midi-key-mapper ref="midiKeyMapperRef"/>
+        <key-mapper-list ref="keyMapperListRef"/>
         <el-dropdown class="float-button">
           <el-button>操作</el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
               <el-dropdown-item @click="windowsListRef.open()">窗口列表</el-dropdown-item>
-              <el-dropdown-item @click="midiKeyMapperRef.open()">按键配置</el-dropdown-item>
+              <el-dropdown-item @click="keyMapperListRef.open()">按键配置</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -59,6 +59,7 @@ import AscendDescendController from "@/components/MidiPlayer/AscendDescendContro
 import MidiNoteSelector from "@/components/MidiPlayer/MidiNoteSelector.vue";
 import ExpandController from "@/components/MidiPlayer/ExpandController.vue";
 import MidiKeyMapper from "@/components/MidiPlayer/MidiKeyMapper.vue";
+import KeyMapperList from "@/components/MidiPlayer/KeyMapperList.vue";
 
 const runtimeStore = useRuntimeStore();
 watch(() => runtimeStore.currentWindow, (window) => {
@@ -71,7 +72,7 @@ const totalDuration = ref(0);
 const channelSelectorRef = ref(null);
 const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 const windowsListRef = ref<InstanceType<typeof WindowsList>>();
-const midiKeyMapperRef = ref<InstanceType<typeof MidiKeyMapper>>();
+const keyMapperListRef = ref<InstanceType<typeof KeyMapperList>>();
 computed(() => {
   if (totalDuration.value <= 0) {
     return 0;
