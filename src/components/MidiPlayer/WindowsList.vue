@@ -15,18 +15,22 @@
 </template>
 
 <script setup lang="ts">
-
 import {Refresh} from "@element-plus/icons-vue";
-import {ref, watch} from "vue";
+import {onMounted, ref, watch} from "vue";
 import {WindowInfo} from "@/types";
 import {getApis} from "@/utils/PyWebview";
 import {useRuntimeStore} from "@/store/runtime";
 import {ElMessage} from "element-plus";
 
-
 const runtimeStore = useRuntimeStore();
 
 const visible = ref(false);
+
+onMounted(async () => {
+  await getAllWindows();
+  let hwnd = await (await getApis()).get_target_window()
+  runtimeStore.setCurrentWindow(windowsList.value.find(item => item.hwnd === hwnd))
+})
 
 const open = () => {
   visible.value = true;
@@ -36,7 +40,6 @@ const open = () => {
 const windowsList = ref<WindowInfo[]>([]);
 const getAllWindows = async () => {
   windowsList.value = await (await getApis()).get_all_windows();
-  console.log(windowsList.value)
 }
 
 const onClick = async (item: WindowInfo) => {
