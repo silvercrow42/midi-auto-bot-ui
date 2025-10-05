@@ -25,6 +25,7 @@
         <midi-file-list ref="midiFileListRef"/>
         <windows-list ref="windowsListRef"/>
         <key-mapper-list ref="keyMapperListRef"/>
+        <concert-room-list ref="concertRoomListRef"/>
         <el-dropdown class="float-button">
           <el-button>操作</el-button>
           <template #dropdown>
@@ -32,6 +33,7 @@
               <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
               <el-dropdown-item @click="windowsListRef.open()">窗口列表</el-dropdown-item>
               <el-dropdown-item @click="keyMapperListRef.open()">按键配置</el-dropdown-item>
+              <el-dropdown-item @click="concertRoomListRef.open()">合奏房间</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -60,6 +62,7 @@ import MidiNoteSelector from "@/components/MidiPlayer/MidiNoteSelector.vue";
 import ExpandController from "@/components/MidiPlayer/ExpandController.vue";
 import MidiKeyMapper from "@/components/MidiPlayer/MidiKeyMapper.vue";
 import KeyMapperList from "@/components/MidiPlayer/KeyMapperList.vue";
+import ConcertRoomList from "@/components/MidiPlayer/Concert/ConcertRoomList.vue";
 
 const runtimeStore = useRuntimeStore();
 watch(() => runtimeStore.currentWindow, (window) => {
@@ -73,6 +76,7 @@ const channelSelectorRef = ref(null);
 const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 const windowsListRef = ref<InstanceType<typeof WindowsList>>();
 const keyMapperListRef = ref<InstanceType<typeof KeyMapperList>>();
+const concertRoomListRef = ref<InstanceType<typeof ConcertRoomList>>();
 computed(() => {
   if (totalDuration.value <= 0) {
     return 0;
@@ -81,9 +85,11 @@ computed(() => {
 });
 onMounted(() => {
   emitter.on(PyWebviewEventType.PROGRESS, onProgress)
+  emitter.on(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
 onUnmounted(() => {
   emitter.off(PyWebviewEventType.PROGRESS, onProgress)
+  emitter.off(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
 // 利用缓存特性防止重复切换
 watch(() => runtimeStore.currentFile, async (midiInfo) => {
@@ -98,30 +104,48 @@ const startPlay = async () => {
     ElMessage.error("请先选择一个MIDI文件再尝试播放");
     return;
   }
-  await (await getApis()).start_playback()
+  if (runtimeStore.roomId) {
+    await (await getApis()).start_cmd(currentTime.value)
+  } else {
+    await (await getApis()).start_cmd()
+  }
   isPlaying.value = true;
 }
 
 const stopPlay = async () => {
-  await (await getApis()).stop_playback()
+  if (runtimeStore.roomId) {
+    await (await getApis()).stop_cmd(true)
+  } else {
+    await (await getApis()).stop_cmd()
+  }
   isPlaying.value = false;
   currentTime.value = 0;
 }
 
 const pausePlay = async () => {
-  await (await getApis()).pause_playback()
+  if (runtimeStore.roomId) {
+    await (await getApis()).pause_cmd(currentTime.value)
+  } else {
+    await (await getApis()).pause_cmd()
+  }
   isPlaying.value = false;
 }
 
 const seekPlay = async (position: number) => {
-  await (await getApis()).seek_playback(position)
+  if (runtimeStore.roomId) {
+    await (await getApis()).seek_cmd(position, true)
+  } else {
+    await (await getApis()).seek_cmd(position)
+  }
   currentTime.value = position;
 }
 
 const onProgress = (progress) => {
   currentTime.value = progress;
 }
-
+const onRoomJoined = async (roomId: number) => {
+  runtimeStore.setRoomId(roomId)
+}
 </script>
 
 <style lang="scss" scoped>

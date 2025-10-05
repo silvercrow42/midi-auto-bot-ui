@@ -5,6 +5,7 @@ export const useRuntimeStore = defineStore('runtime', {
     state: () => ({
         currentWindow: null,
         currentFile: null,
+        roomId: null,
     }),
 
     getters: {},
@@ -15,6 +16,9 @@ export const useRuntimeStore = defineStore('runtime', {
         },
         setCurrentFile(file: MidiFileInfo) {
             this.currentFile = file
-        }
+        },
+        setRoomId(roomId: number) {
+            this.roomId = roomId
+        },
     }
 })

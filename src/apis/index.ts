@@ -2,10 +2,10 @@ import {MidiFileInfo, WindowInfo} from "@/types";
 
 export interface PyWebviewApis {
     load_midi_file: (file_path?: string) => Promise<any>;
-    start_playback: () => Promise<any>;
-    stop_playback: () => Promise<any>;
-    pause_playback: () => Promise<any>;
-    seek_playback: (position: number) => Promise<any>;
+    start_cmd: (position?: number) => Promise<any>;
+    stop_cmd: (is_sync?: boolean) => Promise<any>;
+    pause_cmd: (position?: number) => Promise<any>;
+    seek_cmd: (position: number, is_sync?: boolean) => Promise<any>;
     get_track_summaries: () => Promise<any[]>;
     set_channel: (channels: number) => Promise<any>;
     get_channel: () => Promise<number>;
@@ -24,5 +24,7 @@ export interface PyWebviewApis {
     use_strategy: (id: number) => Promise<any>;
     get_strategy: (id: number) => Promise<any>;
 
-    join_room: (room_id: string) => Promise<any>;
+    list_rooms: () => Promise<any[]>;
+    join_room: (room_id?: string) => Promise<any>;
+    leave_room: () => Promise<any>;
 }
