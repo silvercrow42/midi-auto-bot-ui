@@ -7,7 +7,7 @@ export interface PyWebviewApis {
     pause_cmd: (position?: number) => Promise<any>;
     seek_cmd: (position: number, is_sync?: boolean) => Promise<any>;
     get_track_summaries: () => Promise<any[]>;
-    set_channel: (channels: number) => Promise<any>;
+    set_channel_cmd: (channels: number, client_ids?: string[]) => Promise<any>;
     get_channel: () => Promise<number>;
     refresh_midi_list: () => Promise<MidiFileInfo[]>;
     keydown: (key: string) => Promise<any>;
@@ -27,4 +27,6 @@ export interface PyWebviewApis {
     list_rooms: () => Promise<any[]>;
     join_room: (room_id?: string) => Promise<any>;
     leave_room: () => Promise<any>;
+    get_room: (room_id: string) => Promise<any>;
+    set_room_file: (file_path?: string) => Promise<any>;
 }

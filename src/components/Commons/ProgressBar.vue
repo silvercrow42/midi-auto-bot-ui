@@ -2,15 +2,16 @@
   <div class="audio_wrap_content" :style="[{ backgroundColor: backgroundColor }]">
     <div class="audio_control_content">
       <el-button title="播放" type="primary" size="small" @click="startPlay" circle :icon="VideoPlay"
-                 :disabled="isPlaying"/>
+                 :disabled="disabled||isPlaying"/>
       <el-button title="暂停" type="warning" size="small" @click="pausePlay" circle :icon="VideoPause"
-                 :disabled="!isPlaying"/>
+                 :disabled="disabled||!isPlaying"/>
       <el-button title="停止" type="danger" size="small" @click="stopPlay" circle :icon="VideoPause"
-                 :disabled="!isPlaying"/>
+                 :disabled="disabled||!isPlaying"/>
       <div class="slider">
         <span>{{ formattedCurrentTime }}</span>
         <div>
-          <el-slider :model-value="sliderValue" :show-tooltip="false" @update:model-value="seekTo"/>
+          <el-slider :disabled="disabled" :model-value="sliderValue" :show-tooltip="false"
+                     @update:model-value="seekTo"/>
         </div>
         <span>{{ formattedTotalTime }}</span>
       </div>
@@ -39,11 +40,13 @@ const props = withDefaults(defineProps<{
   currentTime: number;
   totalTime: number;
   seekTo: (time: number) => Promise<void>;
+  disabled?: boolean;
 }>(), {
   backgroundColor: "rgba(255,255,255,0.15)",
   isPlaying: false,
   currentTime: 0,
   totalTime: 0,
+  disabled: false,
 });
 
 

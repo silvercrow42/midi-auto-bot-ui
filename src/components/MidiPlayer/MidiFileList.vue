@@ -23,7 +23,7 @@ import {useRuntimeStore} from "@/store/runtime";
 
 const visible = ref(false);
 
-const runtimeStore = useRuntimeStore();
+const emits = defineEmits(["changeFile"]);
 const open = () => {
   visible.value = true;
   refreshMidiList();
@@ -35,7 +35,7 @@ const refreshMidiList = async () => {
 }
 
 const onClick = async (item: MidiFileInfo) => {
-  runtimeStore.setCurrentFile(item)
+  emits("changeFile", item)
 }
 defineExpose({open})
 </script>

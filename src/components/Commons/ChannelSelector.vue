@@ -1,6 +1,6 @@
 <template>
-  <el-select size="small" :model-value="selection" placeholder="Select" style="width: 240px"
-             collapse-tags collapse-tags-tooltip @change="setChannels">
+  <el-select size="small" :model-value="props.modelValue" placeholder="Select" @visible-change="onVisibleChange"
+             style="width: 240px" collapse-tags collapse-tags-tooltip @change="setChannels">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
       <span style="font-weight: bold">{{ value }}</span>
@@ -18,9 +18,16 @@
 import {ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 
-const selection = ref()
+const props = withDefaults(defineProps<{
+  modelValue: number
+}>(), {})
 
 const options = ref([])
+const onVisibleChange = async (visible) => {
+  if (visible) {
+    await getTrackSummaries()
+  }
+}
 const getTrackSummaries = async () => {
   const res = await (await getApis()).get_track_summaries()
   options.value = res.filter(item => item.has_notes)
@@ -28,16 +35,10 @@ const getTrackSummaries = async () => {
         value: item.channels[0],
         label: `音轨 ${item.track_index}: ${item.name}`,
       }))
-  await getChannels()
 }
-
+const emits = defineEmits(["change"]);
 const setChannels = async (value) => {
-  await (await getApis()).set_channel(value)
-  selection.value = value
-}
-
-const getChannels = async () => {
-  selection.value = await (await getApis()).get_channel()
+  emits("change", value)
 }
 defineExpose({getTrackSummaries})
 </script>

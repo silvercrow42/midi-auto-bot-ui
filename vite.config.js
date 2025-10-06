@@ -11,7 +11,7 @@ export default defineConfig({
         vueDevTools(),
     ],
     build: {
-        outDir: 'F:/workspace/python/project/MidiGame/dist', // 修改输出目录到项目根目录下的 'dist'
+        outDir: './dist', // 修改输出目录到项目根目录下的 'dist'
     },
     resolve: {
         alias: {

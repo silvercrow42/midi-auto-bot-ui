@@ -1,7 +1,14 @@
 @import './base.css';
 
 #app {
-    margin: 0 auto;
-    padding: 2rem;
+    padding: 20px;
     font-weight: normal;
+    height: calc(100vh - 40px);
+    width: calc(100vw - 40px);
+}
+
+.float-button {
+    position: absolute !important;
+    right: 20px;
+    bottom: 20px;
 }

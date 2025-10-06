@@ -15,7 +15,7 @@
         "./src/*"
       ]
     },
-    "outDir": "F:/workspace/python/project/MidiGame/dist"
+    "outDir": "./dist"
   },
   "exclude": [
     "node_modules",

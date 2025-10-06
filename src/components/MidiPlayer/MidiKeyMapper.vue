@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import {BASE_NOTES} from "@/constants";
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {Moon, Refresh, Sunny} from "@element-plus/icons-vue";
 import AscendDescendController from "@/components/MidiPlayer/AscendDescendController.vue";
