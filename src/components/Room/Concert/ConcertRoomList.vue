@@ -5,7 +5,6 @@
       <el-space>
         <el-button @click="joinRoom()">新建</el-button>
         <el-button @click="refresh">刷新</el-button>
-        <el-button @click="leaveRoom()">离开当前房间</el-button>
       </el-space>
     </template>
     <el-table :data="rooms" style="width: 100%">
@@ -24,7 +23,6 @@
 </template>
 
 <script setup lang="ts">
-
 import MidiKeyMapper from "@/components/MidiPlayer/MidiKeyMapper.vue";
 import {ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
@@ -41,12 +39,6 @@ const open = async () => {
 const joinRoom = async (roomId?: string) => {
   runtimeStore.setRoomId(await (await getApis()).join_room(roomId))
   ElMessage.success(`${(roomId ? "" : "新建并")}加入房间成功`)
-  await refresh()
-}
-const leaveRoom = async () => {
-  await (await getApis()).leave_room()
-  ElMessage.success("离开房间成功")
-  runtimeStore.setRoomId(null)
   await refresh()
 }
 const refresh = async () => {

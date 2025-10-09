@@ -39,7 +39,6 @@ export const useRuntimeStore = defineStore('runtime', {
             this.currentTime = time
         },
         setIsPlaying(isPlaying: boolean) {
-            console.log(isPlaying)
             this.isPlaying = isPlaying
         },
     }

@@ -3,7 +3,6 @@
              style="width: 240px" collapse-tags collapse-tags-tooltip @change="setChannels">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
-      <span style="font-weight: bold">{{ value }}</span>
     </template>
     <el-option
         v-for="item in options"

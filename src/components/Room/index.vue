@@ -1,14 +1,17 @@
 <template>
   <div>
     <el-descriptions title="房间信息">
-      <el-descriptions-item label="房间ID">{{ roomInfo.roomId }}</el-descriptions-item>
+      <el-descriptions-item label="房间ID">
+        {{ roomInfo.roomId }}
+        <el-button v-if="runtimeStore.roomId" @click="leaveRoom()">离开当前房间</el-button>
+      </el-descriptions-item>
       <el-descriptions-item label="当前人数">{{ clients.length }}</el-descriptions-item>
     </el-descriptions>
     <el-form-item label="正在播放">
       <el-input size="small" readonly class="operator-field" :model-value="runtimeStore?.currentFile?.file_name"
                 @click="midiFileListRef.open()"/>
     </el-form-item>
-    <progress-bar :current-time="currentTime" :total-time="runtimeStore?.totalDuration"
+    <progress-bar :current-time="runtimeStore?.currentTime" :total-time="runtimeStore?.totalDuration"
                   :is-playing="runtimeStore.isPlaying"
                   @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
     <el-table :data="clients" style="width: 100%">
@@ -59,7 +62,6 @@ import ChannelSelector from "@/components/Commons/ChannelSelector.vue";
 const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 const concertRoomListRef = ref<InstanceType<typeof ConcertRoomList>>();
 const runtimeStore = useRuntimeStore();
-const currentTime = ref(0);
 const roomInfo = ref<any>([]);
 const clients = computed(() => {
   return roomInfo.value?.clients ?? []
@@ -75,7 +77,7 @@ const startPlay = async () => {
     return;
   }
   if (runtimeStore.roomId) {
-    await (await getApis()).start_cmd(currentTime.value)
+    await (await getApis()).start_cmd(runtimeStore.currentTime)
   } else {
     await (await getApis()).start_cmd()
   }
@@ -91,7 +93,7 @@ const stopPlay = async () => {
 
 const pausePlay = async () => {
   if (runtimeStore.roomId) {
-    await (await getApis()).pause_cmd(currentTime.value)
+    await (await getApis()).pause_cmd(runtimeStore.currentTime)
   } else {
     await (await getApis()).pause_cmd()
   }
@@ -103,7 +105,6 @@ const seekPlay = async (position: number) => {
   } else {
     await (await getApis()).seek_cmd(position)
   }
-  currentTime.value = position;
 }
 
 const onSetRoomFile = async (file: MidiFileInfo) => {
@@ -115,6 +116,11 @@ const onChangeChannel = async (value, rows) => {
   rows.forEach(item => {
     item.channel = value
   })
+}
+const leaveRoom = async () => {
+  await (await getApis()).leave_room()
+  ElMessage.success("离开房间成功")
+  runtimeStore.setRoomId(null)
 }
 </script>
 

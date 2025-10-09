@@ -6,4 +6,5 @@ export enum PyWebviewEventType {
     REFRESH_REMOTE_FILE = "refreshRemoteFile",
     SET_CHANNEL = "setChannel",
     SET_IS_PLAYING = "setIsPlaying",
+    SET_CURRENT_TIME = "setCurrentTime",
 }
