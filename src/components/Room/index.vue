@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-descriptions title="房间信息" column="2">
+    <el-descriptions title="房间信息" :column="2">
       <el-descriptions-item label="房间ID">
         <span v-if="runtimeStore.roomId">
           <title-display :id="roomInfo.roomId" :name="roomInfo.name"/>

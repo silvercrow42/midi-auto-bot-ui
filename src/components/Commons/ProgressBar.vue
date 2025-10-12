@@ -6,7 +6,7 @@
       <el-button title="暂停" type="warning" size="small" @click="pausePlay" circle :icon="VideoPause"
                  :disabled="disabled||!isPlaying"/>
       <el-button title="停止" type="danger" size="small" @click="stopPlay" circle :icon="VideoPause"
-                 :disabled="disabled||!isPlaying"/>
+                 :disabled="disabled"/>
       <div class="slider">
         <span>{{ formattedCurrentTime }}</span>
         <div>

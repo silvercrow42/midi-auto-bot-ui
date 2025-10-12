@@ -1,7 +1,6 @@
 <template>
-  <div>
-    <el-skeleton v-if="loading" :rows="5" animated/>
-    <el-tabs v-else v-model="currentTab" :before-leave="handleBeforeLeave">
+  <el-skeleton :loading="loading" :rows="5" animated>
+    <el-tabs v-model="currentTab" :before-leave="handleBeforeLeave">
       <el-tab-pane label="独奏" name="独奏">
         <midi-player/>
       </el-tab-pane>
@@ -12,7 +11,7 @@
         <settings/>
       </el-tab-pane>
     </el-tabs>
-  </div>
+  </el-skeleton>
 </template>
 
 <script setup lang="ts">
@@ -41,7 +40,6 @@ const handleBeforeLeave = (activeName: TabPaneName, oldActiveName: TabPaneName) 
   return true
 }
 onMounted(() => {
-  debugger
   getApis().finally(() => loading.value = false)
 })
 </script>
