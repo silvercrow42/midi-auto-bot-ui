@@ -1,7 +1,7 @@
 <template>
   <div class="audio_wrap_content" :style="[{ backgroundColor: backgroundColor }]">
     <div class="audio_control_content">
-      <el-button title="播放" type="primary" size="small" @click="startPlay" circle :icon="VideoPlay"
+      <el-button title="演奏" type="primary" size="small" @click="startPlay" circle :icon="VideoPlay"
                  :disabled="disabled||isPlaying"/>
       <el-button title="暂停" type="warning" size="small" @click="pausePlay" circle :icon="VideoPause"
                  :disabled="disabled||!isPlaying"/>

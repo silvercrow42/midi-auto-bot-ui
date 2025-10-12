@@ -1,6 +1,5 @@
 <template>
   <div :class="keyboardClass"/>
-  <set-performance-key ref="setPerformanceKeyRef" @confirm="onConfirmSetPerformanceKey"/>
 </template>
 
 <script lang="ts" setup>
@@ -11,10 +10,6 @@ import {KeyEventType, Keylogger} from "@/utils/Keylogger";
 import {getApis} from "@/utils/PyWebview";
 import {PyWebviewEventType} from "@/events";
 import {emitter} from "@/utils/EventBus";
-import ContextMenu from "@imengyu/vue3-context-menu";
-import SetPerformanceKey from "@/components/MidiPlayer/KeyboardPanel/SetPerformanceKey.vue";
-
-const setPerformanceKeyRef = ref<InstanceType<typeof SetPerformanceKey>>()
 
 const props = defineProps({
   keyboardClass: {
@@ -47,9 +42,6 @@ watch(
 )
 
 onMounted(() => {
-  document.oncontextmenu = (event) => {
-    event.preventDefault();
-  }
   document.addEventListener("keydown", onPhysicalKeyDown);
   document.addEventListener("keyup", onPhysicalKeyUp);
   emitter.on(PyWebviewEventType.NOTE_ON, onRemoteKeyDown)
@@ -104,14 +96,12 @@ const sendKeyUp = async (key: string) => {
 const keylogger = new Keylogger()
 const handleKeyDown = (key: string, type: KeyEventType, sendApi = true) => {
   if (keylogger.setPressedEvent(key, type)) { // 仅首次按下才触发事件
-    console.log(`on key down ${key}`)
     keyboard.value.addButtonTheme(key, "hg-button-pressed");
     if (sendApi) sendKeyDown(key)
   }
 }
 const handleKeyUp = (key: string, type: KeyEventType, sendApi = true) => {
   if (keylogger.clearPressedEvent(key, type)) {// 仅末次抬起才触发事件
-    console.log(`on key up ${key}`)
     keyboard.value.removeButtonTheme(key, "hg-button-pressed");
     if (sendApi) sendKeyUp(key)
   }
@@ -124,7 +114,8 @@ const onPhysicalKeyDown = (event: KeyboardEvent) => {
   }
   event.preventDefault()
   let key = event.key === ' ' ? 'space' : event.key
-  handleKeyDown(key, KeyEventType.PHYSICAL)
+  if (key.length === 1) // 特殊按键不作映射保证安全
+    handleKeyDown(key, KeyEventType.PHYSICAL)
 }
 const onPhysicalKeyUp = (event: KeyboardEvent) => {
   // event 参数的类型为 KeyboardEvent
@@ -134,7 +125,8 @@ const onPhysicalKeyUp = (event: KeyboardEvent) => {
   }
   event.preventDefault()
   let key = event.key === ' ' ? 'space' : event.key
-  handleKeyUp(key, KeyEventType.PHYSICAL)
+  if (key.length === 1) // 特殊按键不作映射保证安全
+    handleKeyUp(key, KeyEventType.PHYSICAL)
 }
 const onVirtualKeyDown = (key: string, event: MouseEvent) => {
   // 判断是左键还是右键
@@ -146,41 +138,14 @@ const onVirtualKeyDown = (key: string, event: MouseEvent) => {
   }
 }
 
-const currentEditingKey = ref('')
 const onVirtualKeyUp = (key: string, event: PointerEvent) => {
   // 判断是左键还是右键
   if (event?.button === 2) {
     console.log('右键松开:', key);
-    event.preventDefault()
-    ContextMenu.showContextMenu({
-      x: event.x,
-      y: event.y,
-      items: [
-        {
-          label: "设置功能键",
-          onClick: () => {
-            alert("You click a menu item");
-          }
-        },
-        {
-          label: "设置演奏映射键",
-          onClick: async () => {
-            (await getApis()).get_key_map(key).then((res) => {
-              currentEditingKey.value = key
-              setPerformanceKeyRef.value.open(res)
-            })
-          }
-        },
-      ]
-    })
   } else {
     // 左键点击（默认情况）
     handleKeyUp(key, KeyEventType.VIRTUAL)
   }
-}
-
-const onConfirmSetPerformanceKey = async (notes: string) => {
-  await (await getApis()).set_key_map(key, notes)
 }
 
 const onRemoteKeyDown = (key: string) => {

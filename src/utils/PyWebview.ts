@@ -7,14 +7,14 @@ interface PyWebview {
 
 let pyWebview: PyWebview | null = null
 
-const getAndWaitForPyWebviewInit = (frequency: number = 100, timeout: number = 5000): Promise<{
+const getAndWaitForPyWebviewInit = (frequency: number = 100, timeout: number = 60000): Promise<{
     apis: PyWebviewApis
 }> => {
     return new Promise((resolve, reject) => {
         let checkInterval: number | null = null
         let timeoutId: number | null = null
         checkInterval = window.setInterval(() => {
-            if (window.pywebview) {
+            if (window.pywebview?.api) {
                 clearInterval(checkInterval!)
                 if (timeoutId) clearTimeout(timeoutId)
                 resolve(window.pywebview)

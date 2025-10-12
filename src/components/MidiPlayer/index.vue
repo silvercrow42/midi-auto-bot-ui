@@ -1,32 +1,22 @@
 <template>
   <div>
-    <el-space>
-      <el-form-item label="正在播放">
-        <el-input size="small" :disabled="runtimeStore.isBandMode" readonly class="operator-field"
-                  :model-value="runtimeStore?.currentFile?.file_name"
-                  @click="midiFileListRef.open()"/>
+    <el-form inline label-width="80px">
+      <el-form-item style="width: calc(33% - 40px);" label="正在演奏">
+        <file-selector/>
       </el-form-item>
-      <el-form-item label="激活音轨">
-        <channel-selector class="operator-field" :disabled="runtimeStore.isBandMode" ref="channelSelectorRef"
+      <el-form-item style="width: calc(33% - 40px);" label="激活音轨">
+        <channel-selector :disabled="runtimeStore.isBandMode" ref="channelSelectorRef"
                           :model-value="runtimeStore?.channel"
                           @change="onChangeChannel"/>
       </el-form-item>
-    </el-space>
+      <el-form-item style="width: calc(33% - 40px);" label="升降调">
+        <transpose-octaves-controller class="operator-field"/>
+      </el-form-item>
+    </el-form>
     <progress-bar :current-time="runtimeStore?.currentTime" :total-time="runtimeStore?.totalDuration"
                   :is-playing="runtimeStore?.isPlaying" :disabled="runtimeStore.isBandMode"
                   @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
     <keyboard-panel/>
-    <midi-file-list ref="midiFileListRef" @change-file="file => runtimeStore.setCurrentFile(file)"/>
-    <key-mapper-list ref="keyMapperListRef"/>
-    <el-dropdown class="float-button">
-      <el-button>操作</el-button>
-      <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
-          <el-dropdown-item @click="keyMapperListRef.open()">按键配置</el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
   </div>
 </template>
 
@@ -36,42 +26,28 @@ import {getApis} from "@/utils/PyWebview";
 import {PyWebviewEventType} from "@/events";
 import ProgressBar from "@/components/Commons/ProgressBar.vue";
 import ChannelSelector from "@/components/Commons/ChannelSelector.vue";
-import MidiFileList from "@/components/MidiPlayer/MidiFileList.vue";
 import {ElMessage} from "element-plus";
 import KeyboardPanel from "@/components/MidiPlayer/KeyboardPanel/index.vue";
 import {emitter} from "@/utils/EventBus";
 import {useRuntimeStore} from "@/store/runtime";
-import KeyMapperList from "@/components/MidiPlayer/KeyMapperList.vue";
+import FileSelector from "@/components/Commons/FileSelector/index.vue"
+import TransposeOctavesController from "@/components/Commons/TransposeOctavesController.vue";
 
 const runtimeStore = useRuntimeStore();
 
 const channelSelectorRef = ref(null);
-const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
-const keyMapperListRef = ref<InstanceType<typeof KeyMapperList>>();
 onMounted(() => {
   emitter.on(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
 onUnmounted(() => {
   emitter.off(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
-// 利用缓存特性防止重复切换
-watch(() => runtimeStore.currentFile, async (midiInfo) => {
-  const response = await (await getApis()).load_midi_file(midiInfo.file_path);
-  runtimeStore.setTotalDuration(response.duration)
-  await channelSelectorRef.value?.getTrackSummaries();
-  await getChannels()
-  ElMessage.success("已加载MIDI文件")
-})
-const channel = ref()
 const onChangeChannel = async (value) => {
   await (await getApis()).set_channel_cmd(value)
 }
-const getChannels = async () => {
-  channel.value = await (await getApis()).get_channel()
-}
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {
-    ElMessage.error("请先选择一个MIDI文件再尝试播放");
+    ElMessage.error("请先选择一个MIDI文件再尝试演奏");
     return;
   }
   if (runtimeStore.roomId) {
@@ -110,7 +86,4 @@ const onRoomJoined = async (roomId: number) => {
 </script>
 
 <style lang="scss" scoped>
-.operator-field {
-  min-width: 100px;
-}
 </style>

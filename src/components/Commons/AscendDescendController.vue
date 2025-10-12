@@ -1,5 +1,5 @@
 <template>
-  <el-input-number size="small" :model-value="modelValue" @change="(val)=>emits('update:modelValue', val)">
+  <el-input-number :model-value="modelValue" @change="(val)=>emits('update:modelValue', val)">
     <template #decrease-icon>
       <el-icon>
         <ArrowDown/>

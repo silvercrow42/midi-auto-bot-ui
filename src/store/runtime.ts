@@ -10,6 +10,7 @@ export const useRuntimeStore = defineStore('runtime', {
         totalDuration: 0,
         currentTime: 0,
         isPlaying: false,
+        transposeOctaves: 0,
     }),
 
     getters: {
@@ -40,6 +41,9 @@ export const useRuntimeStore = defineStore('runtime', {
         },
         setIsPlaying(isPlaying: boolean) {
             this.isPlaying = isPlaying
+        },
+        setTransposeOctaves(octaves: number) {
+            this.transposeOctaves = octaves
         },
     }
 })

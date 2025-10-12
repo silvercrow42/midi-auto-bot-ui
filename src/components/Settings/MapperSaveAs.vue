@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible">
+  <el-dialog v-model="visible" @close="onClose">
     <el-form :model="formModel" ref="formRef" label-width="80px">
       <el-form-item label="方案名" prop="name">
         <el-input v-model="formModel.name"/>
@@ -23,6 +23,7 @@ import {reactive, ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {ElMessage} from "element-plus";
 
+const emits = defineEmits(["close"])
 const visible = ref(false)
 const formRef = ref()
 const formModel = reactive({
@@ -39,6 +40,10 @@ const onSubmit = async () => {
   await (await getApis()).save_strategy(formModel.name, formModel.type, mapper);
   ElMessage.success("保存成功")
   visible.value = false
+}
+const onClose = () => {
+  visible.value = false
+  emits('close')
 }
 defineExpose({open})
 </script>

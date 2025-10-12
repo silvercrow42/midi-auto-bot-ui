@@ -1,8 +1,8 @@
 <template>
   <el-space>
-    <midi-note-selector class="base-note" size="small" :model-value="baseNote"
+    <midi-note-selector class="base-note" :model-value="baseNote"
                         @change="(val)=>emits('update:baseNote', val)"/>
-    <el-input-number class="ratio" size="small" :model-value="ratio" @change="(val)=>emits('update:ratio', val)">
+    <el-input-number class="ratio" :model-value="ratio" @change="(val)=>emits('update:ratio', val)">
       <template #decrease-icon>
         <el-icon>
           <ArrowDown/>
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import MidiNoteSelector from "@/components/MidiPlayer/MidiNoteSelector.vue";
+import MidiNoteSelector from "@/components/Commons/MidiNoteSelector.vue";
 import {ArrowDown, ArrowUp} from "@element-plus/icons-vue";
 
 const props = withDefaults(defineProps<{

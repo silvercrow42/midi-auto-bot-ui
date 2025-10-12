@@ -1,18 +1,21 @@
 <template>
   <el-drawer v-model="visible" size="70%" @close="onClose">
     <template #title>
-      <el-switch v-model="remapFlag" inline-prompt
-                 :active-icon="Sunny"
-                 :inactive-icon="Moon" @change="refreshRemappingMatrix"/>
-      <el-button @click="refresh" :icon="Refresh" text/>
+      <el-space>
+        {{ name }}
+        <el-button @click="refresh" :icon="Refresh" text/>
+        <el-switch v-if="false" v-model="remapFlag" inline-prompt
+                   :active-icon="Sunny"
+                   :inactive-icon="Moon" @change="refreshRemappingMatrix"/>
+      </el-space>
     </template>
     <div class="double-header-table">
-      <el-form inline>
-        <el-form-item label="升降调">
-          <ascend-descend-controller class="operator-field" v-model="level"/>
+      <el-form style="width: 100%;" inline>
+        <el-form-item label="升降调" class="operator-field">
+          <ascend-descend-controller v-model="level"/>
         </el-form-item>
-        <el-form-item label="扩展">
-          <expand-controller class="operator-expand-field" v-model:base-note="baseNote" v-model:ratio="ratio"/>
+        <el-form-item v-if="false" label="扩展" class="operator-expand-field">
+          <expand-controller v-model:base-note="baseNote" v-model:ratio="ratio"/>
         </el-form-item>
       </el-form>
       <table class="table">
@@ -49,7 +52,7 @@
         </tbody>
       </table>
     </div>
-    <mapper-save-as ref="saveAsRef"/>
+    <mapper-save-as ref="saveAsRef" @close="onSaveAsClose"/>
     <template #footer>
       <el-button type="primary" @click="onSaveAs">另存为</el-button>
       <el-button type="primary" @click="onSubmit">保存</el-button>
@@ -63,10 +66,10 @@ import {BASE_NOTES} from "@/constants";
 import {computed, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {Moon, Refresh, Sunny} from "@element-plus/icons-vue";
-import AscendDescendController from "@/components/MidiPlayer/AscendDescendController.vue";
-import ExpandController from "@/components/MidiPlayer/ExpandController.vue";
+import AscendDescendController from "@/components/Commons/AscendDescendController.vue";
+import ExpandController from "@/components/Commons/ExpandController.vue";
 import {ElMessage} from "element-plus";
-import MapperSaveAs from "@/components/MidiPlayer/MapperSaveAs.vue";
+import MapperSaveAs from "@/components/Settings/MapperSaveAs.vue";
 
 const emits = defineEmits(['close'])
 const saveAsRef = ref<InstanceType<typeof MapperSaveAs>>()
@@ -140,6 +143,7 @@ const onSubmit = async () => {
   await (await getApis()).save_strategy(name.value, type.value, JSON.stringify(params), id.value);
   ElMessage.success("保存成功")
   await refresh()
+  visible.value = false
 }
 const refreshRemappingMatrix = async () => {
   let strategy = await (await getApis()).apply_strategy(JSON.stringify(buildMapperJson()));
@@ -147,7 +151,6 @@ const refreshRemappingMatrix = async () => {
   ElMessage.success("已刷新调音策略")
 }
 const onClose = () => {
-  visible.value = false
   document.removeEventListener("keydown", onKeyDown);
   emits('close')
 }
@@ -174,6 +177,9 @@ const onCellClick = (colIndex: number, rowIndex: number, cancel?: boolean) => {
 const onSaveAs = () => {
   const params = buildMapperJson()
   saveAsRef.value.open(params)
+}
+const onSaveAsClose = () => {
+  visible.value = false
 }
 defineExpose({open})
 </script>
@@ -244,10 +250,10 @@ defineExpose({open})
 }
 
 .operator-field {
-  width: 100px;
+  width: 30%;
 }
 
 .operator-expand-field {
-  width: 150px;
+  width: calc(70% - 100px);
 }
 </style>

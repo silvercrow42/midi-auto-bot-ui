@@ -1,7 +1,9 @@
 <template>
-  <el-input readonly class="operator-field" :model-value="runtimeStore?.currentWindow?.title"
-            :disabled="runtimeStore.isPlaying" @click="windowsListRef.open()"/>
-  <windows-list ref="windowsListRef"/>
+  <div>
+    <el-input readonly :model-value="runtimeStore?.currentWindow?.title"
+              :disabled="runtimeStore.isPlaying" @click="windowsListRef.open()"/>
+    <windows-list ref="windowsListRef"/>
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -1,24 +1,31 @@
 <template>
   <div>
-    <el-descriptions title="房间信息">
+    <el-descriptions title="房间信息" column="2">
       <el-descriptions-item label="房间ID">
-        {{ roomInfo.roomId }}
-        <el-button v-if="runtimeStore.roomId" @click="leaveRoom()">离开当前房间</el-button>
+        <span v-if="runtimeStore.roomId">
+          <title-display :id="roomInfo.roomId" :name="roomInfo.name"/>
+          <el-button style="margin-left: 20px" @click="leaveRoom()">离开当前房间</el-button>
+        </span>
+        <el-button v-else @click="concertRoomListRef.open()">新建或加入房间</el-button>
       </el-descriptions-item>
       <el-descriptions-item label="当前人数">{{ clients.length }}</el-descriptions-item>
+      <el-descriptions-item label="正在演奏">
+        <file-selector style="width: 300px;display:inline-block;"/>
+      </el-descriptions-item>
+      <el-descriptions-item label="升降调">
+        <transpose-octaves-controller class="operator-field"/>
+      </el-descriptions-item>
     </el-descriptions>
-    <el-form-item label="正在播放">
-      <el-input size="small" readonly class="operator-field" :model-value="runtimeStore?.currentFile?.file_name"
-                @click="midiFileListRef.open()"/>
-    </el-form-item>
     <progress-bar :current-time="runtimeStore?.currentTime" :total-time="runtimeStore?.totalDuration"
                   :is-playing="runtimeStore.isPlaying"
                   @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
     <el-table :data="clients" style="width: 100%">
       <el-table-column type="index"/>
-      <el-table-column label="客户端id"
-                       prop="clientId"
-                       show-overflow-tooltip/>
+      <el-table-column label="玩家">
+        <template #default="{row}">
+          <title-display :id="row.clientId" :name="row.name"/>
+        </template>
+      </el-table-column>
       <el-table-column label="绑定音轨"
                        prop="channel"
                        show-overflow-tooltip>
@@ -33,47 +40,48 @@
         </template>
       </el-table-column>
     </el-table>
-    <midi-file-list ref="midiFileListRef" @change-file="onSetRoomFile"/>
     <concert-room-list ref="concertRoomListRef"/>
-    <el-dropdown class="float-button">
-      <el-button>操作</el-button>
-      <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item @click="midiFileListRef.open()">文件列表</el-dropdown-item>
-          <el-dropdown-item @click="concertRoomListRef.open()">房间列表</el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
   </div>
 </template>
 
 <script setup lang="ts">
-
 import ConcertRoomList from "@/components/Room/Concert/ConcertRoomList.vue";
-import {computed, ref, watch} from "vue";
+import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {useRuntimeStore} from "@/store/runtime";
 import {getApis} from "@/utils/PyWebview";
-import MidiFileList from "@/components/MidiPlayer/MidiFileList.vue";
 import ProgressBar from "@/components/Commons/ProgressBar.vue";
 import {ElMessage} from "element-plus";
-import {MidiFileInfo} from "@/types";
 import ChannelSelector from "@/components/Commons/ChannelSelector.vue";
+import FileSelector from "@/components/Commons/FileSelector/index.vue";
+import {emitter} from "@/utils/EventBus";
+import {PyWebviewEventType} from "@/events";
+import TitleDisplay from "@/components/Room/TitleDisplay.vue";
+import TransposeOctavesController from "@/components/Commons/TransposeOctavesController.vue";
 
-const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 const concertRoomListRef = ref<InstanceType<typeof ConcertRoomList>>();
 const runtimeStore = useRuntimeStore();
-const roomInfo = ref<any>([]);
+const roomInfo = ref<any>({});
 const clients = computed(() => {
   return roomInfo.value?.clients ?? []
+})
+onMounted(() => {
+  emitter.on(PyWebviewEventType.REFRESH_ROOM_INFO, (newRoomInfo) => {
+    return roomInfo.value = newRoomInfo;
+  })
+})
+onUnmounted(() => {
+  emitter.off(PyWebviewEventType.REFRESH_ROOM_INFO)
 })
 watch(() => runtimeStore.roomId, async (roomId) => {
   if (roomId) {
     roomInfo.value = await (await getApis()).get_room(runtimeStore.roomId)
+    if (roomInfo.value.fileHash)
+      await (await getApis()).refresh_remote_file(roomInfo.value.fileHash)
   }
 }, {immediate: true})
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {
-    ElMessage.error("请先选择一个MIDI文件再尝试播放");
+    ElMessage.error("请先选择一个MIDI文件再尝试演奏");
     return;
   }
   if (runtimeStore.roomId) {
@@ -106,10 +114,6 @@ const seekPlay = async (position: number) => {
     await (await getApis()).seek_cmd(position)
   }
 }
-
-const onSetRoomFile = async (file: MidiFileInfo) => {
-  await (await getApis()).set_room_file(file.file_path)
-}
 const onChangeChannel = async (value, rows) => {
   const clientIds = rows.map(item => item.clientId)
   await (await getApis()).set_channel_cmd(value, clientIds)
@@ -121,6 +125,7 @@ const leaveRoom = async () => {
   await (await getApis()).leave_room()
   ElMessage.success("离开房间成功")
   runtimeStore.setRoomId(null)
+  roomInfo.value = {}
 }
 </script>
 

@@ -1,6 +1,7 @@
 <template>
-  <el-select size="small" :model-value="props.modelValue" placeholder="Select" @visible-change="onVisibleChange"
-             style="width: 240px" collapse-tags collapse-tags-tooltip @change="setChannels">
+  <el-select :model-value="props.modelValue" @visible-change="onVisibleChange"
+             :placeholder="placeholder" :title="title" collapse-tags
+             collapse-tags-tooltip @change="setChannels">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
     </template>
@@ -14,13 +15,28 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from "vue";
+import {computed, onMounted, onUnmounted, ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
+import {emitter} from "@/utils/EventBus";
+import {PyWebviewEventType} from "@/events";
 
+const placeholder = "点击以选择需要演奏的音轨"
 const props = withDefaults(defineProps<{
   modelValue: number
 }>(), {})
-
+onMounted(() => {
+  emitter.on(PyWebviewEventType.SET_CHANNEL, getTrackSummaries)
+})
+onUnmounted(() => {
+  emitter.off(PyWebviewEventType.SET_CHANNEL, getTrackSummaries)
+})
+const title = computed(() => {
+  if (props.modelValue == null) {
+    return placeholder
+  } else {
+    return options.value.filter(item => item.value === props.modelValue).map(item => item.label).join(",")
+  }
+})
 const options = ref([])
 const onVisibleChange = async (visible) => {
   if (visible) {

@@ -21,13 +21,15 @@
 import {ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {ElMessage, ElMessageBox} from "element-plus";
-import MidiKeyMapper from "@/components/MidiPlayer/MidiKeyMapper.vue";
+import MidiKeyMapper from "@/components/Settings/EditKeyMapper.vue";
 
 const midiKeyMapperRef = ref<InstanceType<typeof MidiKeyMapper>>()
 
 const visible = ref(false)
 
 const configs = ref([])
+
+const emits = defineEmits(["changeStrategy"]);
 
 const open = async () => {
   await refresh()
@@ -49,7 +51,7 @@ const onClick = async (item: any) => {
       }
   )
       .then(async () => {
-        await (await getApis()).use_strategy(item.id)
+        emits("changeStrategy", await (await getApis()).use_strategy(item.id))
         ElMessage.success("已应用调音策略")
       })
       .catch(() => {
