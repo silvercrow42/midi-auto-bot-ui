@@ -21,6 +21,11 @@
                   @start="startPlay" @stop="stopPlay" @pause="pausePlay" :seek-to="seekPlay"/>
     <el-table :data="clients" style="width: 100%">
       <el-table-column type="index"/>
+      <el-table-column>
+        <template #default="{row}">
+          <el-tag v-if="roomInfo.conductor===row.clientId" type="primary">指挥</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="玩家">
         <template #default="{row}">
           <title-display :id="row.clientId" :name="row.name"/>
@@ -36,7 +41,7 @@
       </el-table-column>
       <el-table-column label="操作">
         <template #default="{row}">
-          <el-button>设置为指挥</el-button>
+          <el-button v-if="row.clientId!==roomInfo.conductor">设置为指挥</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -74,9 +79,9 @@ onUnmounted(() => {
 })
 watch(() => runtimeStore.roomId, async (roomId) => {
   if (roomId) {
-    roomInfo.value = await (await getApis()).get_room(runtimeStore.roomId)
+    roomInfo.value = await getApis().get_room(runtimeStore.roomId)
     if (roomInfo.value.fileHash)
-      await (await getApis()).refresh_remote_file(roomInfo.value.fileHash)
+      await getApis().refresh_remote_file(roomInfo.value.fileHash)
   }
 }, {immediate: true})
 const startPlay = async () => {
@@ -85,44 +90,44 @@ const startPlay = async () => {
     return;
   }
   if (runtimeStore.roomId) {
-    await (await getApis()).start_cmd(runtimeStore.currentTime)
+    await getApis().start_cmd(runtimeStore.currentTime)
   } else {
-    await (await getApis()).start_cmd()
+    await getApis().start_cmd()
   }
 }
 
 const stopPlay = async () => {
   if (runtimeStore.roomId) {
-    await (await getApis()).stop_cmd(true)
+    await getApis().stop_cmd(true)
   } else {
-    await (await getApis()).stop_cmd()
+    await getApis().stop_cmd()
   }
 }
 
 const pausePlay = async () => {
   if (runtimeStore.roomId) {
-    await (await getApis()).pause_cmd(runtimeStore.currentTime)
+    await getApis().pause_cmd(runtimeStore.currentTime)
   } else {
-    await (await getApis()).pause_cmd()
+    await getApis().pause_cmd()
   }
 }
 
 const seekPlay = async (position: number) => {
   if (runtimeStore.roomId) {
-    await (await getApis()).seek_cmd(position, true)
+    await getApis().seek_cmd(position, true)
   } else {
-    await (await getApis()).seek_cmd(position)
+    await getApis().seek_cmd(position)
   }
 }
 const onChangeChannel = async (value, rows) => {
   const clientIds = rows.map(item => item.clientId)
-  await (await getApis()).set_channel_cmd(value, clientIds)
+  await getApis().set_channel_cmd(value, clientIds)
   rows.forEach(item => {
     item.channel = value
   })
 }
 const leaveRoom = async () => {
-  await (await getApis()).leave_room()
+  await getApis().leave_room()
   ElMessage.success("离开房间成功")
   runtimeStore.setRoomId(null)
   roomInfo.value = {}

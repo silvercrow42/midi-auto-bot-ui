@@ -22,7 +22,7 @@ import Settings from "@/components/Settings/index.vue";
 import {onMounted, ref} from "vue";
 import {ElMessage, TabPaneName} from "element-plus";
 import {useRuntimeStore} from "@/store/runtime";
-import {getApis} from "@/utils/PyWebview";
+import {initApis} from "@/utils/PyWebview";
 
 const loading = ref(true)
 const runtimeStore = useRuntimeStore();
@@ -40,7 +40,7 @@ const handleBeforeLeave = (activeName: TabPaneName, oldActiveName: TabPaneName) 
   return true
 }
 onMounted(() => {
-  getApis().finally(() => loading.value = false)
+  initApis().finally(() => loading.value = false)
 })
 </script>
 

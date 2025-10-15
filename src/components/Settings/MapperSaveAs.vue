@@ -37,7 +37,7 @@ const open = (submitJson) => {
 }
 const onSubmit = async () => {
   let mapper = mapperJson.value ? JSON.stringify(mapperJson.value) : null
-  await (await getApis()).save_strategy(formModel.name, formModel.type, mapper);
+  await getApis().save_strategy(formModel.name, formModel.type, mapper);
   ElMessage.success("保存成功")
   visible.value = false
 }

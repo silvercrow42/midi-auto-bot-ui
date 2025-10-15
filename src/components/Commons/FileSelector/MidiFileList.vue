@@ -31,7 +31,7 @@ const open = () => {
 
 const midiFileList = ref<MidiFileInfo[]>([]);
 const refreshMidiList = async () => {
-  midiFileList.value = await (await getApis()).refresh_midi_list();
+  midiFileList.value = await getApis().refresh_midi_list();
 }
 
 const onClick = async (item: MidiFileInfo) => {

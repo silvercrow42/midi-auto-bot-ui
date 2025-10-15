@@ -11,7 +11,7 @@ import {getApis} from "@/utils/PyWebview";
 
 const runtimeStore = useRuntimeStore();
 const onChange = async (value: number) => {
-  await (await getApis()).change_transpose_octaves(value)
+  await getApis().change_transpose_octaves(value)
 }
 </script>
 

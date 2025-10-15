@@ -96,7 +96,7 @@ const open = async (initId: number) => {
 const name = ref()
 const type = ref()
 const refresh = async () => {
-  let res = await (await getApis()).get_strategy(id.value)
+  let res = await getApis().get_strategy(id.value)
   name.value = res.name
   type.value = res.type
   fillStrategy(res.config_json)
@@ -140,13 +140,13 @@ const buildMapperJson = () => {
 }
 const onSubmit = async () => {
   const params = buildMapperJson()
-  await (await getApis()).save_strategy(name.value, type.value, JSON.stringify(params), id.value);
+  await getApis().save_strategy(name.value, type.value, JSON.stringify(params), id.value);
   ElMessage.success("保存成功")
   await refresh()
   visible.value = false
 }
 const refreshRemappingMatrix = async () => {
-  let strategy = await (await getApis()).apply_strategy(JSON.stringify(buildMapperJson()));
+  let strategy = await getApis().apply_strategy(JSON.stringify(buildMapperJson()));
   fillStrategy(strategy)
   ElMessage.success("已刷新调音策略")
 }

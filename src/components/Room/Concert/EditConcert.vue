@@ -4,6 +4,9 @@
       <el-form-item label="名称" prop="roomName">
         <el-input v-model="roomForm.roomName" placeholder="请输入名称"></el-input>
       </el-form-item>
+      <el-form-item label="是否是私密房间">
+        <el-switch v-model="roomForm.secret"></el-switch>
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>
@@ -19,7 +22,8 @@ import {ElForm} from "element-plus";
 const dialogVisible = ref(false)
 const roomFormRef = ref<InstanceType<typeof ElForm>>()
 const roomForm = ref({
-  roomName: ""
+  roomName: "",
+  secret: false
 })
 const roomRules = ref({
   roomName: [

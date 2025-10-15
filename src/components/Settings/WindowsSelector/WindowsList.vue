@@ -28,7 +28,7 @@ const visible = ref(false);
 
 onMounted(async () => {
   await getAllWindows();
-  let hwnd = await (await getApis()).get_target_window()
+  let hwnd = await getApis().get_target_window()
   runtimeStore.setCurrentWindow(windowsList.value.find(item => item.hwnd === hwnd))
 })
 
@@ -39,7 +39,7 @@ const open = () => {
 
 const windowsList = ref<WindowInfo[]>([]);
 const getAllWindows = async () => {
-  windowsList.value = await (await getApis()).get_all_windows();
+  windowsList.value = await getApis().get_all_windows();
 }
 
 const onClick = async (item: WindowInfo) => {
@@ -48,7 +48,7 @@ const onClick = async (item: WindowInfo) => {
 
 // 利用缓存特性防止重复切换
 watch(() => runtimeStore.currentWindow, async (window) => {
-  const response = await (await getApis()).set_target_window(window.hwnd);
+  const response = await getApis().set_target_window(window.hwnd);
   if (response) {
     ElMessage.success("已选择窗口")
   }

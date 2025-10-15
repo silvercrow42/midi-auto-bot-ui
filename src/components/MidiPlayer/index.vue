@@ -43,7 +43,7 @@ onUnmounted(() => {
   emitter.off(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
 const onChangeChannel = async (value) => {
-  await (await getApis()).set_channel_cmd(value)
+  await getApis().set_channel_cmd(value)
 }
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {
@@ -51,33 +51,33 @@ const startPlay = async () => {
     return;
   }
   if (runtimeStore.roomId) {
-    await (await getApis()).start_cmd(runtimeStore.currentTime)
+    await getApis().start_cmd(runtimeStore.currentTime)
   } else {
-    await (await getApis()).start_cmd()
+    await getApis().start_cmd()
   }
 }
 
 const stopPlay = async () => {
   if (runtimeStore.roomId) {
-    await (await getApis()).stop_cmd(true)
+    await getApis().stop_cmd(true)
   } else {
-    await (await getApis()).stop_cmd()
+    await getApis().stop_cmd()
   }
 }
 
 const pausePlay = async () => {
   if (runtimeStore.roomId) {
-    await (await getApis()).pause_cmd(runtimeStore.currentTime)
+    await getApis().pause_cmd(runtimeStore.currentTime)
   } else {
-    await (await getApis()).pause_cmd()
+    await getApis().pause_cmd()
   }
 }
 
 const seekPlay = async (position: number) => {
   if (runtimeStore.roomId) {
-    await (await getApis()).seek_cmd(position, true)
+    await getApis().seek_cmd(position, true)
   } else {
-    await (await getApis()).seek_cmd(position)
+    await getApis().seek_cmd(position)
   }
 }
 const onRoomJoined = async (roomId: number) => {

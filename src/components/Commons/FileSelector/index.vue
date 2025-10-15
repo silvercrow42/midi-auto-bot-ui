@@ -21,7 +21,7 @@ const midiFileListRef = ref<InstanceType<typeof MidiFileList>>();
 
 const onChangeFile = async (file: MidiFileInfo) => {
   if (runtimeStore.isBandMode) {
-    await (await getApis()).set_room_file(file.file_path)
+    await getApis().set_room_file(file.file_path)
   } else {
     runtimeStore.setCurrentFile(file)
   }

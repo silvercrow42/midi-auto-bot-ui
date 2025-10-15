@@ -40,7 +40,14 @@ const getPyWebview = async (): Promise<PyWebview> => {
 
 let apis: PyWebviewApis | null = null;
 
-export const getApis = async (): Promise<PyWebviewApis> => {
+export const getApis = (): PyWebviewApis => {
+    if (!apis) {
+        throw new Error("api对象不存在，请检查运行环境！");
+    }
+    return apis
+}
+
+export const initApis = async () => {
     if (!apis) {
         apis = {} as PyWebviewApis;
         const tempApis = (await getPyWebview()).api;
@@ -57,11 +64,13 @@ export const getApis = async (): Promise<PyWebviewApis> => {
                     if (res.success) {
                         return res.data;
                     }
+                    if (res.message) {
+                        ElMessage.error(res.message)
+                    }
                     throw new Error(res.message);
                 };
             }
         }
     }
-    return apis
 }
 

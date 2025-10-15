@@ -87,10 +87,10 @@ onUnmounted(() => {
   emitter.off(PyWebviewEventType.NOTE_OFF, onRemoteKeyUp)
 })
 const sendKeyDown = async (key: string) => {
-  await (await getApis()).keydown(key);
+  await getApis().keydown(key);
 }
 const sendKeyUp = async (key: string) => {
-  await (await getApis()).keyup(key);
+  await getApis().keyup(key);
 }
 // 记录正在触发的按键事件 0-物理键盘 1-虚拟键盘
 const keylogger = new Keylogger()

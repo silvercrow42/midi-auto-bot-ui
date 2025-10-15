@@ -44,7 +44,7 @@ const onVisibleChange = async (visible) => {
   }
 }
 const getTrackSummaries = async () => {
-  const res = await (await getApis()).get_track_summaries()
+  const res = await getApis().get_track_summaries()
   options.value = res.filter(item => item.has_notes)
       .map(item => ({
         value: item.channels[0],

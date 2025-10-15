@@ -14,7 +14,7 @@ import {getApis} from "@/utils/PyWebview";
 const keyMapperListRef = ref<InstanceType<typeof KeyMapperList>>()
 const strategyName = ref('')
 onMounted(async () => {
-  strategyName.value = await (await getApis()).get_strategy_name()
+  strategyName.value = await getApis().get_strategy_name()
 })
 const onChangeStrategy = async (newStrategyName: string) => {
   strategyName.value = newStrategyName

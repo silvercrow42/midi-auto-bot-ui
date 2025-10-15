@@ -14,12 +14,12 @@ import FormTips from "@/components/Commons/FormTips.vue";
 const username = ref("")
 
 onMounted(async () => {
-  username.value = await (await getApis()).get_username()
+  username.value = await getApis().get_username()
 })
 
 const onChange = async (val) => {
   if (val) {
-    username.value = await (await getApis()).change_username(val)
+    username.value = await getApis().change_username(val)
   }
 }
 </script>

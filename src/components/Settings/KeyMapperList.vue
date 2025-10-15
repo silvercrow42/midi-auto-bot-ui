@@ -37,7 +37,7 @@ const open = async () => {
 }
 
 const refresh = async () => {
-  configs.value = await (await getApis()).get_strategy_list()
+  configs.value = await getApis().get_strategy_list()
 }
 
 const onClick = async (item: any) => {
@@ -51,7 +51,7 @@ const onClick = async (item: any) => {
       }
   )
       .then(async () => {
-        emits("changeStrategy", await (await getApis()).use_strategy(item.id))
+        emits("changeStrategy", await getApis().use_strategy(item.id))
         ElMessage.success("已应用调音策略")
       })
       .catch(() => {
