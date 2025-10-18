@@ -79,7 +79,7 @@ onUnmounted(() => {
 })
 watch(() => runtimeStore.roomId, async (roomId) => {
   if (roomId) {
-    roomInfo.value = await getApis().get_room(runtimeStore.roomId)
+    roomInfo.value = await getApis().get_room()
     if (roomInfo.value.fileHash)
       await getApis().refresh_remote_file(roomInfo.value.fileHash)
   }

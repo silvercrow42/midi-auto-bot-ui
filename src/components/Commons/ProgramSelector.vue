@@ -15,14 +15,14 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref} from "vue";
+import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {emitter} from "@/utils/EventBus";
 import {PyWebviewEventType} from "@/events";
 
 const placeholder = "点击以选择需要演奏的音轨"
 const props = withDefaults(defineProps<{
-  modelValue: number
+  modelValue: number | string
 }>(), {})
 onMounted(() => {
   emitter.on(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)

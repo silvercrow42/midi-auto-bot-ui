@@ -28,7 +28,7 @@ export interface PyWebviewApis {
     list_rooms: () => Promise<any[]>;
     join_room: (room_id?: string, room_name?: string, secret?: boolean) => Promise<any>;
     leave_room: () => Promise<any>;
-    get_room: (room_id: string) => Promise<any>;
+    get_room: () => Promise<any>;
     set_room_file: (file_path?: string) => Promise<any>;
     refresh_remote_file: (file_hash: string) => Promise<any>;
     change_username: (username: string) => Promise<any>;
