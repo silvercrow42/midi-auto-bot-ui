@@ -24,7 +24,7 @@ import {useRuntimeStore} from "@/store/runtime";
 const runtimeStore = useRuntimeStore();
 const placeholder = "点击以选择需要演奏的音轨"
 const props = withDefaults(defineProps<{
-  modelValue: number[]
+  modelValue?: number[]
 }>(), {})
 onMounted(() => {
   emitter.on(PyWebviewEventType.SET_PROGRAMS, getTrackSummaries)

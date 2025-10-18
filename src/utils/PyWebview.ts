@@ -62,7 +62,7 @@ export const initApis = async () => {
                         throw error;
                     }
                     if (res.success) {
-                        console.log(res.data)
+                        if (import.meta.env.DEV) console.log(res.data)
                         return res.data;
                     }
                     if (res.message) {
