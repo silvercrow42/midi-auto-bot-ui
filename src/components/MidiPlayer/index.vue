@@ -5,9 +5,8 @@
         <file-selector/>
       </el-form-item>
       <el-form-item style="width: calc(33% - 40px);" label="激活音轨">
-        <channel-selector :disabled="runtimeStore.isBandMode" ref="channelSelectorRef"
-                          :model-value="runtimeStore?.channel"
-                          @change="onChangeChannel"/>
+        <program-selector :disabled="runtimeStore.isBandMode" :model-value="runtimeStore?.program"
+                          @change="onChangeProgram"/>
       </el-form-item>
       <el-form-item style="width: calc(33% - 40px);" label="升降调">
         <transpose-octaves-controller class="operator-field"/>
@@ -25,7 +24,7 @@ import {onMounted, onUnmounted, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {PyWebviewEventType} from "@/events";
 import ProgressBar from "@/components/Commons/ProgressBar.vue";
-import ChannelSelector from "@/components/Commons/ChannelSelector.vue";
+import ProgramSelector from "@/components/Commons/ProgramSelector.vue";
 import {ElMessage} from "element-plus";
 import KeyboardPanel from "@/components/MidiPlayer/KeyboardPanel/index.vue";
 import {emitter} from "@/utils/EventBus";
@@ -35,15 +34,14 @@ import TransposeOctavesController from "@/components/Commons/TransposeOctavesCon
 
 const runtimeStore = useRuntimeStore();
 
-const channelSelectorRef = ref(null);
 onMounted(() => {
   emitter.on(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
 onUnmounted(() => {
   emitter.off(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
 })
-const onChangeChannel = async (value) => {
-  await getApis().set_channel_cmd(value)
+const onChangeProgram = async (value) => {
+  await getApis().set_program(value)
 }
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {

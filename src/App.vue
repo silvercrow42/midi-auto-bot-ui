@@ -18,7 +18,7 @@ onMounted(async () => {
 
   emitter.on(PyWebviewEventType.PROGRESS, (progress) => runtimeStore.setCurrentTime(progress))
   emitter.on(PyWebviewEventType.REFRESH_REMOTE_FILE, (file) => runtimeStore.setCurrentFile(file))
-  emitter.on(PyWebviewEventType.SET_CHANNEL, (channel) => runtimeStore.setChannel(channel))
+  emitter.on(PyWebviewEventType.SET_PROGRAM, (program) => runtimeStore.setProgram(program))
   emitter.on(PyWebviewEventType.SET_IS_PLAYING, (isPlaying) => runtimeStore.setIsPlaying(isPlaying))
   emitter.on(PyWebviewEventType.SET_CURRENT_TIME, (time) => runtimeStore.setCurrentTime(time))
   emitter.on(PyWebviewEventType.SET_TRANSPOSE_OCTAVES, (octaves) => runtimeStore.setTransposeOctaves(octaves))

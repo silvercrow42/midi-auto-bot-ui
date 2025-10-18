@@ -4,7 +4,7 @@
       <el-tab-pane label="独奏" name="独奏">
         <midi-player/>
       </el-tab-pane>
-      <el-tab-pane label="合奏" name="合奏">
+      <el-tab-pane label="合奏" name="合奏（beta）">
         <room/>
       </el-tab-pane>
       <el-tab-pane label="设置" name="设置">

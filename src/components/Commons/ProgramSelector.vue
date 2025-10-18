@@ -1,7 +1,7 @@
 <template>
   <el-select :model-value="props.modelValue" @visible-change="onVisibleChange"
              :placeholder="placeholder" :title="title" collapse-tags
-             collapse-tags-tooltip @change="setChannels">
+             collapse-tags-tooltip @change="setProgram">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
     </template>
@@ -25,10 +25,10 @@ const props = withDefaults(defineProps<{
   modelValue: number
 }>(), {})
 onMounted(() => {
-  emitter.on(PyWebviewEventType.SET_CHANNEL, getTrackSummaries)
+  emitter.on(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)
 })
 onUnmounted(() => {
-  emitter.off(PyWebviewEventType.SET_CHANNEL, getTrackSummaries)
+  emitter.off(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)
 })
 const title = computed(() => {
   if (props.modelValue == null) {
@@ -47,12 +47,12 @@ const getTrackSummaries = async () => {
   const res = await getApis().get_track_summaries()
   options.value = res.filter(item => item.has_notes)
       .map(item => ({
-        value: item.channels[0],
+        value: item.track_index,
         label: `音轨 ${item.track_index}: ${item.name}`,
       }))
 }
 const emits = defineEmits(["change"]);
-const setChannels = async (value) => {
+const setProgram = async (value) => {
   emits("change", value)
 }
 defineExpose({getTrackSummaries})

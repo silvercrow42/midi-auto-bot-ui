@@ -4,7 +4,7 @@ export enum PyWebviewEventType {
     NOTE_OFF = "noteOff",
     ROOM_ID_CHANGED = "room_id_changed",
     REFRESH_REMOTE_FILE = "refreshRemoteFile",
-    SET_CHANNEL = "setChannel",
+    SET_PROGRAM = "setProgram",
     SET_IS_PLAYING = "setIsPlaying",
     SET_CURRENT_TIME = "setCurrentTime",
     SET_TRANSPOSE_OCTAVES = "setTransposeOctaves",

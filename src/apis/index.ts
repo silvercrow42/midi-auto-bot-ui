@@ -7,8 +7,8 @@ export interface PyWebviewApis {
     pause_cmd: (position?: number) => Promise<any>;
     seek_cmd: (position: number, is_sync?: boolean) => Promise<any>;
     get_track_summaries: () => Promise<any[]>;
-    set_channel_cmd: (channels: number, client_ids?: string[]) => Promise<any>;
-    get_channel: () => Promise<number>;
+    set_program: (program: number, client_ids?: string[]) => Promise<any>;
+    get_program: () => Promise<number>;
     refresh_midi_list: () => Promise<MidiFileInfo[]>;
     keydown: (key: string) => Promise<any>;
     keyup: (key: string) => Promise<any>;

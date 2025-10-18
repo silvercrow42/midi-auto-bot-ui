@@ -32,11 +32,11 @@
         </template>
       </el-table-column>
       <el-table-column label="绑定音轨"
-                       prop="channel"
+                       prop="program"
                        show-overflow-tooltip>
         <template #default="{row}">
-          <channel-selector ref="channelSelectorRef" :model-value="row.channel"
-                            @change="(value)=>onChangeChannel(value,[row])"/>
+          <program-selector :model-value="row.program"
+                            @change="(value)=>onChangeProgram(value,[row])"/>
         </template>
       </el-table-column>
       <el-table-column label="操作">
@@ -56,7 +56,7 @@ import {useRuntimeStore} from "@/store/runtime";
 import {getApis} from "@/utils/PyWebview";
 import ProgressBar from "@/components/Commons/ProgressBar.vue";
 import {ElMessage} from "element-plus";
-import ChannelSelector from "@/components/Commons/ChannelSelector.vue";
+import ProgramSelector from "@/components/Commons/ProgramSelector.vue";
 import FileSelector from "@/components/Commons/FileSelector/index.vue";
 import {emitter} from "@/utils/EventBus";
 import {PyWebviewEventType} from "@/events";
@@ -119,12 +119,12 @@ const seekPlay = async (position: number) => {
     await getApis().seek_cmd(position)
   }
 }
-const onChangeChannel = async (value, rows) => {
+const onChangeProgram = async (value, rows) => {
   const clientIds = rows.map(item => item.clientId)
-  await getApis().set_channel_cmd(value, clientIds)
-  rows.forEach(item => {
-    item.channel = value
-  })
+  await getApis().set_program(value, clientIds)
+  // rows.forEach(item => {
+  //   item.program = value
+  // })
 }
 const leaveRoom = async () => {
   await getApis().leave_room()

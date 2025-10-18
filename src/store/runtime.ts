@@ -5,7 +5,7 @@ export const useRuntimeStore = defineStore('runtime', {
     state: () => ({
         currentWindow: null,
         currentFile: null,
-        channel: 0,
+        program: 0,
         roomId: null,
         totalDuration: 0,
         currentTime: 0,
@@ -33,8 +33,8 @@ export const useRuntimeStore = defineStore('runtime', {
         setTotalDuration(duration: number) {
             this.totalDuration = duration
         },
-        setChannel(channel: number) {
-            this.channel = channel
+        setProgram(program: number) {
+            this.program = program
         },
         setCurrentTime(time: number) {
             this.currentTime = time
