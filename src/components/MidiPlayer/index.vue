@@ -5,7 +5,7 @@
         <file-selector/>
       </el-form-item>
       <el-form-item style="width: calc(33% - 40px);" label="激活音轨">
-        <program-selector :disabled="runtimeStore.isBandMode" :model-value="runtimeStore?.program"
+        <program-selector :disabled="runtimeStore.isBandMode" :model-value="runtimeStore?.programs"
                           @change="onChangeProgram"/>
       </el-form-item>
       <el-form-item style="width: calc(33% - 40px);" label="升降调">
@@ -20,35 +20,26 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, onUnmounted, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
-import {PyWebviewEventType} from "@/events";
 import ProgressBar from "@/components/Commons/ProgressBar.vue";
 import ProgramSelector from "@/components/Commons/ProgramSelector.vue";
 import {ElMessage} from "element-plus";
 import KeyboardPanel from "@/components/MidiPlayer/KeyboardPanel/index.vue";
-import {emitter} from "@/utils/EventBus";
 import {useRuntimeStore} from "@/store/runtime";
 import FileSelector from "@/components/Commons/FileSelector/index.vue"
 import TransposeOctavesController from "@/components/Commons/TransposeOctavesController.vue";
 
 const runtimeStore = useRuntimeStore();
 
-onMounted(() => {
-  emitter.on(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
-})
-onUnmounted(() => {
-  emitter.off(PyWebviewEventType.ROOM_ID_CHANGED, onRoomJoined)
-})
 const onChangeProgram = async (value) => {
-  await getApis().set_program(value)
+  await getApis().set_programs(value)
 }
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {
     ElMessage.error("请先选择一个MIDI文件再尝试演奏");
     return;
   }
-  if (runtimeStore.roomId) {
+  if (runtimeStore.roomInfo) {
     await getApis().start_cmd(runtimeStore.currentTime)
   } else {
     await getApis().start_cmd()
@@ -56,7 +47,7 @@ const startPlay = async () => {
 }
 
 const stopPlay = async () => {
-  if (runtimeStore.roomId) {
+  if (runtimeStore.roomInfo) {
     await getApis().stop_cmd(true)
   } else {
     await getApis().stop_cmd()
@@ -64,7 +55,7 @@ const stopPlay = async () => {
 }
 
 const pausePlay = async () => {
-  if (runtimeStore.roomId) {
+  if (runtimeStore.roomInfo) {
     await getApis().pause_cmd(runtimeStore.currentTime)
   } else {
     await getApis().pause_cmd()
@@ -72,14 +63,11 @@ const pausePlay = async () => {
 }
 
 const seekPlay = async (position: number) => {
-  if (runtimeStore.roomId) {
+  if (runtimeStore.roomInfo) {
     await getApis().seek_cmd(position, true)
   } else {
     await getApis().seek_cmd(position)
   }
-}
-const onRoomJoined = async (roomId: number) => {
-  runtimeStore.setRoomId(roomId)
 }
 </script>
 

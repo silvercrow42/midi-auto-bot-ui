@@ -5,8 +5,8 @@ export const useRuntimeStore = defineStore('runtime', {
     state: () => ({
         currentWindow: null,
         currentFile: null,
-        program: 0,
-        roomId: null,
+        programs: null,
+        roomInfo: null,
         totalDuration: 0,
         currentTime: 0,
         isPlaying: false,
@@ -16,7 +16,7 @@ export const useRuntimeStore = defineStore('runtime', {
 
     getters: {
         isBandMode(state): boolean {
-            return state.roomId != null
+            return state.roomInfo != null
         },
     },
 
@@ -27,14 +27,14 @@ export const useRuntimeStore = defineStore('runtime', {
         setCurrentFile(file: MidiFileInfo) {
             this.currentFile = file
         },
-        setRoomId(roomId: number) {
-            this.roomId = roomId
+        setRoomInfo(roomInfo: any) {
+            this.roomInfo = roomInfo
         },
         setTotalDuration(duration: number) {
             this.totalDuration = duration
         },
-        setProgram(program: number) {
-            this.program = program
+        setPrograms(programs: number[]) {
+            this.programs = programs
         },
         setCurrentTime(time: number) {
             this.currentTime = time

@@ -1,6 +1,6 @@
 <template>
   <el-select :model-value="props.modelValue" @visible-change="onVisibleChange"
-             :placeholder="placeholder" :title="title" collapse-tags
+             :placeholder="placeholder" :title="title" collapse-tags multiple
              collapse-tags-tooltip @change="setProgram">
     <template #label="{ label, value }">
       <span>{{ label }}: </span>
@@ -24,16 +24,16 @@ import {useRuntimeStore} from "@/store/runtime";
 const runtimeStore = useRuntimeStore();
 const placeholder = "点击以选择需要演奏的音轨"
 const props = withDefaults(defineProps<{
-  modelValue: number | string
+  modelValue: number[]
 }>(), {})
 onMounted(() => {
-  emitter.on(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)
+  emitter.on(PyWebviewEventType.SET_PROGRAMS, getTrackSummaries)
   if (runtimeStore.currentFile) {
     getTrackSummaries()
   }
 })
 onUnmounted(() => {
-  emitter.off(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)
+  emitter.off(PyWebviewEventType.SET_PROGRAMS, getTrackSummaries)
 })
 const title = computed(() => {
   if (props.modelValue == null) {

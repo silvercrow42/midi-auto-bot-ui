@@ -17,7 +17,7 @@
       <el-table-column prop="memberCount" label="成员数" show-overflow-tooltip/>
       <el-table-column>
         <template #default="{row}">
-          <span v-if="runtimeStore.roomId === row.roomId">已加入</span>
+          <span v-if="runtimeStore?.roomInfo?.roomId === row.roomId">已加入</span>
           <el-button v-else @click="onJoinSubmit({roomId:row.roomId})">加入</el-button>
         </template>
       </el-table-column>
@@ -48,14 +48,14 @@ const refresh = async () => {
   rooms.value = await getApis().list_rooms();
 }
 const onEditSubmit = async (roomForm) => {
-  runtimeStore.setRoomId(await getApis().create_room(roomForm.roomName, roomForm.secret))
+  await getApis().create_room(roomForm.roomName, roomForm.secret)
   ElMessage.success('新建房间成功')
   if (runtimeStore.currentFile)// 新建房间且有乐谱时初始化乐谱
     await getApis().set_room_file(runtimeStore?.currentFile?.file_path)
 }
 
 const onJoinSubmit = async (roomForm) => {
-  runtimeStore.setRoomId(await getApis().join_room(roomForm.roomId))
+  await getApis().join_room(roomForm.roomId)
   ElMessage.success('加入房间成功')
 }
 defineExpose({open})

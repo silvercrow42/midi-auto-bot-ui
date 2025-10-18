@@ -2,7 +2,7 @@
   <div>
     <el-descriptions title="房间信息" :column="2">
       <el-descriptions-item label="房间ID">
-        <span v-if="runtimeStore.roomId">
+        <span v-if="roomInfo">
           <title-display :id="roomInfo.roomId" :name="roomInfo.name"/>
           <el-button style="margin-left: 20px" @click="leaveRoom()">离开当前房间</el-button>
         </span>
@@ -35,10 +35,10 @@
         </template>
       </el-table-column>
       <el-table-column label="绑定音轨"
-                       prop="program"
+                       prop="programs"
                        show-overflow-tooltip>
         <template #default="{row}">
-          <program-selector :model-value="row.program"
+          <program-selector :model-value="row.programs"
                             @change="(value)=>onChangeProgram(value,[row])"/>
         </template>
       </el-table-column>
@@ -56,38 +56,26 @@ import ProgressBar from "@/components/Commons/ProgressBar.vue";
 import {ElMessage} from "element-plus";
 import ProgramSelector from "@/components/Commons/ProgramSelector.vue";
 import FileSelector from "@/components/Commons/FileSelector/index.vue";
-import {emitter} from "@/utils/EventBus";
-import {PyWebviewEventType} from "@/events";
 import TitleDisplay from "@/components/Room/TitleDisplay.vue";
 import TransposeOctavesController from "@/components/Commons/TransposeOctavesController.vue";
 
 const concertRoomListRef = ref<InstanceType<typeof ConcertRoomList>>();
 const runtimeStore = useRuntimeStore();
-const roomInfo = ref<any>({});
+const roomInfo = computed(() => {
+  return runtimeStore.roomInfo;
+});
 const clients = computed(() => {
   return roomInfo.value?.clients ?? []
 })
-onMounted(() => {
-  emitter.on(PyWebviewEventType.REFRESH_ROOM_INFO, (newRoomInfo) => {
-    return roomInfo.value = newRoomInfo;
-  })
+watch(() => roomInfo.value?.fileHash, async (value) => {
+  await getApis().refresh_remote_file(value)
 })
-onUnmounted(() => {
-  emitter.off(PyWebviewEventType.REFRESH_ROOM_INFO)
-})
-watch(() => runtimeStore.roomId, async (roomId) => {
-  if (roomId) {
-    roomInfo.value = await getApis().get_room()
-    if (roomInfo.value.fileHash)
-      await getApis().refresh_remote_file(roomInfo.value.fileHash)
-  }
-}, {immediate: true})
 const startPlay = async () => {
   if (!runtimeStore.currentFile) {
     ElMessage.error("请先选择一个MIDI文件再尝试演奏");
     return;
   }
-  if (runtimeStore.roomId) {
+  if (roomInfo.value) {
     await getApis().start_cmd(runtimeStore.currentTime)
   } else {
     await getApis().start_cmd()
@@ -95,7 +83,7 @@ const startPlay = async () => {
 }
 
 const stopPlay = async () => {
-  if (runtimeStore.roomId) {
+  if (roomInfo.value) {
     await getApis().stop_cmd(true)
   } else {
     await getApis().stop_cmd()
@@ -103,7 +91,7 @@ const stopPlay = async () => {
 }
 
 const pausePlay = async () => {
-  if (runtimeStore.roomId) {
+  if (roomInfo.value) {
     await getApis().pause_cmd(runtimeStore.currentTime)
   } else {
     await getApis().pause_cmd()
@@ -111,7 +99,7 @@ const pausePlay = async () => {
 }
 
 const seekPlay = async (position: number) => {
-  if (runtimeStore.roomId) {
+  if (roomInfo.value) {
     await getApis().seek_cmd(position, true)
   } else {
     await getApis().seek_cmd(position)
@@ -119,16 +107,11 @@ const seekPlay = async (position: number) => {
 }
 const onChangeProgram = async (value, rows) => {
   const clientIds = rows.map(item => item.clientId)
-  await getApis().set_program(value, clientIds)
-  // rows.forEach(item => {
-  //   item.program = value
-  // })
+  await getApis().set_programs(value, clientIds)
 }
 const leaveRoom = async () => {
   await getApis().leave_room()
   ElMessage.success("离开房间成功")
-  runtimeStore.setRoomId(null)
-  roomInfo.value = {}
 }
 </script>
 
