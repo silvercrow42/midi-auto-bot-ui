@@ -4,7 +4,7 @@
       <el-form-item label="名称" prop="roomName">
         <el-input v-model="roomForm.roomName" placeholder="请输入名称"></el-input>
       </el-form-item>
-      <el-form-item label="是否是私密房间">
+      <el-form-item label="是否是私密房间" prop="secret">
         <el-switch v-model="roomForm.secret"></el-switch>
       </el-form-item>
     </el-form>
@@ -43,7 +43,7 @@ const open = (roomName?: string) => {
   dialogVisible.value = true
 }
 const onClose = () => {
-  roomFormRef.value.clearValidate()
+  roomFormRef.value.resetFields()
   emits("close")
 }
 defineExpose({open})

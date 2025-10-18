@@ -19,13 +19,18 @@ import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {emitter} from "@/utils/EventBus";
 import {PyWebviewEventType} from "@/events";
+import {useRuntimeStore} from "@/store/runtime";
 
+const runtimeStore = useRuntimeStore();
 const placeholder = "点击以选择需要演奏的音轨"
 const props = withDefaults(defineProps<{
   modelValue: number | string
 }>(), {})
 onMounted(() => {
   emitter.on(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)
+  if (runtimeStore.currentFile) {
+    getTrackSummaries()
+  }
 })
 onUnmounted(() => {
   emitter.off(PyWebviewEventType.SET_PROGRAM, getTrackSummaries)

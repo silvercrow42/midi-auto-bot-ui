@@ -11,11 +11,11 @@ export const useRuntimeStore = defineStore('runtime', {
         currentTime: 0,
         isPlaying: false,
         transposeOctaves: 0,
+        clientId: null,
     }),
 
     getters: {
         isBandMode(state): boolean {
-            console.log(state.roomId)
             return state.roomId != null
         },
     },
@@ -44,6 +44,9 @@ export const useRuntimeStore = defineStore('runtime', {
         },
         setTransposeOctaves(octaves: number) {
             this.transposeOctaves = octaves
+        },
+        setClientId(clientId: string) {
+            this.clientId = clientId
         },
     }
 })

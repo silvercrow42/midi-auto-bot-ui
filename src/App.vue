@@ -15,14 +15,16 @@ import ModuleTabs from "@/components/ModuleTabs.vue";
 
 const runtimeStore = useRuntimeStore();
 onMounted(async () => {
-
   emitter.on(PyWebviewEventType.PROGRESS, (progress) => runtimeStore.setCurrentTime(progress))
   emitter.on(PyWebviewEventType.REFRESH_REMOTE_FILE, (file) => runtimeStore.setCurrentFile(file))
   emitter.on(PyWebviewEventType.SET_PROGRAM, (program) => runtimeStore.setProgram(program))
   emitter.on(PyWebviewEventType.SET_IS_PLAYING, (isPlaying) => runtimeStore.setIsPlaying(isPlaying))
   emitter.on(PyWebviewEventType.SET_CURRENT_TIME, (time) => runtimeStore.setCurrentTime(time))
   emitter.on(PyWebviewEventType.SET_TRANSPOSE_OCTAVES, (octaves) => runtimeStore.setTransposeOctaves(octaves))
-
+  emitter.on(PyWebviewEventType.SET_CLIENT_ID, (clientId) => {
+    debugger
+    runtimeStore.setClientId(clientId);
+  })
 })
 // 利用缓存特性防止重复切换
 watch(() => runtimeStore.currentFile, async (midiInfo) => {

@@ -30,10 +30,10 @@ const runtimeStore = useRuntimeStore();
 const currentTab = ref("独奏")
 const handleBeforeLeave = (activeName: TabPaneName, oldActiveName: TabPaneName) => {
   if (runtimeStore.isBandMode && activeName === "独奏") {
-    ElMessage.error("请先退出合奏模式")
+    ElMessage.error("请先退出房间再切换到独奏哦！")
     return false
   } else if (runtimeStore.isPlaying) {
-    ElMessage.error("请先停止演奏")
+    ElMessage.error("请先停止演奏在切换哦！")
     return false
   }
   return true

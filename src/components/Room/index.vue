@@ -23,7 +23,10 @@
       <el-table-column type="index"/>
       <el-table-column>
         <template #default="{row}">
-          <el-tag v-if="roomInfo.conductor===row.clientId" type="primary">指挥</el-tag>
+          <el-space>
+            <el-tag v-if="roomInfo.conductor===row.clientId" type="primary">指挥</el-tag>
+            <el-tag v-if="runtimeStore?.clientId===row?.clientId" type="warning">你</el-tag>
+          </el-space>
         </template>
       </el-table-column>
       <el-table-column label="玩家">
@@ -37,11 +40,6 @@
         <template #default="{row}">
           <program-selector :model-value="row.program"
                             @change="(value)=>onChangeProgram(value,[row])"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作">
-        <template #default="{row}">
-          <el-button v-if="row.clientId!==roomInfo.conductor">设置为指挥</el-button>
         </template>
       </el-table-column>
     </el-table>

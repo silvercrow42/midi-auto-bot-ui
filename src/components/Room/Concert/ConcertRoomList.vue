@@ -18,11 +18,12 @@
       <el-table-column>
         <template #default="{row}">
           <span v-if="runtimeStore.roomId === row.roomId">已加入</span>
-          <el-button v-else @click="joinRoom(row.roomId)">加入</el-button>
+          <el-button v-else @click="onJoinSubmit({roomId:row.roomId})">加入</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <edit-concert ref="editConcertRef" @close="refresh" @submit="onSubmit"/>
+    <edit-concert ref="editConcertRef" @close="refresh" @submit="onEditSubmit"/>
+    <join-concert ref="joinConcertRef" @close="refresh" @submit="onJoinSubmit"/>
   </el-drawer>
 </template>
 
@@ -33,6 +34,7 @@ import {useRuntimeStore} from "@/store/runtime";
 import {ElMessage} from "element-plus";
 import EditConcert from "@/components/Room/Concert/EditConcert.vue";
 import TitleDisplay from "@/components/Room/TitleDisplay.vue";
+import JoinConcert from "@/components/Room/Concert/JoinConcert.vue";
 
 const runtimeStore = useRuntimeStore()
 const editConcertRef = ref<InstanceType<typeof EditConcert>>()
@@ -42,18 +44,19 @@ const open = async () => {
   await refresh()
   visible.value = true
 }
-const joinRoom = async (roomId?: string, roomName?: string, secret?: boolean) => {
-  runtimeStore.setRoomId(await getApis().join_room(roomId, roomName, secret))
-  ElMessage.success(`${(roomId ? "" : "新建并")}加入房间成功`)
-  if (!roomId && runtimeStore.currentFile)// 新建房间且有乐谱时初始化乐谱
-    await getApis().set_room_file(runtimeStore?.currentFile?.file_path)
-  await refresh()
-}
 const refresh = async () => {
   rooms.value = await getApis().list_rooms();
 }
-const onSubmit = async (roomForm) => {
-  await joinRoom(null, roomForm.roomName, roomForm.secret)
+const onEditSubmit = async (roomForm) => {
+  runtimeStore.setRoomId(await getApis().create_room(roomForm.roomName, roomForm.secret))
+  ElMessage.success('新建房间成功')
+  if (runtimeStore.currentFile)// 新建房间且有乐谱时初始化乐谱
+    await getApis().set_room_file(runtimeStore?.currentFile?.file_path)
+}
+
+const onJoinSubmit = async (roomForm) => {
+  runtimeStore.setRoomId(await getApis().join_room(roomForm.roomId))
+  ElMessage.success('加入房间成功')
 }
 defineExpose({open})
 </script>

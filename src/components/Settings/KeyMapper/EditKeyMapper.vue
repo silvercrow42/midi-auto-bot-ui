@@ -10,11 +10,11 @@
       </el-space>
     </template>
     <div class="double-header-table">
-      <el-form style="width: 100%;" inline>
+      <el-form v-if="false" style="width: 100%;" inline>
         <el-form-item label="升降调" class="operator-field">
           <ascend-descend-controller v-model="level"/>
         </el-form-item>
-        <el-form-item v-if="false" label="扩展" class="operator-expand-field">
+        <el-form-item label="扩展" class="operator-expand-field">
           <expand-controller v-model:base-note="baseNote" v-model:ratio="ratio"/>
         </el-form-item>
       </el-form>
@@ -69,15 +69,15 @@ import {Moon, Refresh, Sunny} from "@element-plus/icons-vue";
 import AscendDescendController from "@/components/Commons/AscendDescendController.vue";
 import ExpandController from "@/components/Commons/ExpandController.vue";
 import {ElMessage} from "element-plus";
-import MapperSaveAs from "@/components/Settings/MapperSaveAs.vue";
+import MapperSaveAs from "@/components/Settings/KeyMapper/MapperSaveAs.vue";
 
 const emits = defineEmits(['close'])
 const saveAsRef = ref<InstanceType<typeof MapperSaveAs>>()
 const onKeyDown = (event: KeyboardEvent) => {
   // event 参数的类型为 KeyboardEvent
-  event.preventDefault()
   const cell = editingCell.value;
   if (isEditing.value) {
+    event.preventDefault();
     mappingInfo.value[cell.colIndex][cell.rowIndex].key = event.key;
     console.log(`将${cell.rowIndex}行${cell.colIndex}列映射设置为${event.key}`)
     clearEditing();

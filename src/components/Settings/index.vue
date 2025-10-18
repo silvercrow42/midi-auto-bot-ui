@@ -20,7 +20,7 @@
 import WindowsSelector from "@/components/Settings/WindowsSelector/index.vue";
 import LightModeSwitch from "@/components/Settings/LightModeSwitch.vue";
 import UsernameSetter from "@/components/Settings/UsernameSetter.vue";
-import KeyMapperSelector from "@/components/Settings/KeyMapperSelector.vue";
+import KeyMapperSelector from "@/components/Settings/KeyMapper/index.vue";
 
 </script>
 

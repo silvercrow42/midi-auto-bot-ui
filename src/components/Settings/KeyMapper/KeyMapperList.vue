@@ -1,15 +1,14 @@
 <template>
   <el-drawer v-model="visible" size="70%" title="按鍵方案">
     <el-table :data="configs" :show-header="false" style="width: 100%">
-      <el-table-column type="index"/>
       <el-table-column prop="name"
                        show-overflow-tooltip/>
-      <el-table-column prop="type"
+      <el-table-column :formatter="(row) => INSTRUMENT_TYPE_MAP.get(row.type)"
                        show-overflow-tooltip/>
       <el-table-column>
         <template #default="{row}">
           <el-button @click="onClick(row)">应用</el-button>
-          <el-button @click="midiKeyMapperRef.open(row.id)">查看</el-button>
+          <el-button @click="midiKeyMapperRef.open(row.id)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -21,7 +20,8 @@
 import {ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 import {ElMessage, ElMessageBox} from "element-plus";
-import MidiKeyMapper from "@/components/Settings/EditKeyMapper.vue";
+import MidiKeyMapper from "@/components/Settings/KeyMapper/EditKeyMapper.vue";
+import {INSTRUMENT_TYPE_MAP} from "@/components/Settings/constants";
 
 const midiKeyMapperRef = ref<InstanceType<typeof MidiKeyMapper>>()
 

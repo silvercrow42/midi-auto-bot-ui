@@ -9,4 +9,5 @@ export enum PyWebviewEventType {
     SET_CURRENT_TIME = "setCurrentTime",
     SET_TRANSPOSE_OCTAVES = "setTransposeOctaves",
     REFRESH_ROOM_INFO = "refreshRoomInfo",
+    SET_CLIENT_ID = "setClientId",
 }

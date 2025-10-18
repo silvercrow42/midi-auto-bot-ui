@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 
-import KeyMapperList from "@/components/Settings/KeyMapperList.vue";
+import KeyMapperList from "@/components/Settings/KeyMapper/KeyMapperList.vue";
 import {onMounted, ref} from "vue";
 import {getApis} from "@/utils/PyWebview";
 
