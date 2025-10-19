@@ -11,7 +11,7 @@ export default defineConfig({
         vueDevTools(),
     ],
     build: {
-        outDir: './dist', // 修改输出目录到项目根目录下的 'dist'
+        outDir: '../dist/html', // 修改输出目录到项目根目录下的 'dist'
     },
     resolve: {
         alias: {
