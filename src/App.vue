@@ -30,7 +30,6 @@ onMounted(async () => {
 })
 // 利用缓存特性防止重复切换
 watch(() => runtimeStore.currentFile, async (midiInfo) => {
-  debugger
   const response = await getApis().load_midi_file(midiInfo.file_path);
   runtimeStore.setTotalDuration(response.duration)
   ElMessage.success("已加载MIDI文件")
